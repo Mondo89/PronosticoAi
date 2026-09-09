@@ -8,8 +8,8 @@
 
 | Campo | Valore |
 |-------|--------|
-| **Ultimo aggiornamento** | 25/08/2026 |
-| **Ultima sessione** | RECEPISCI di 12 travasi pendenti (U-022–U-033) in `CLAUDE.md`, con audit indipendente (sotto-agente Opus 5) prima di scrivere; 2 casi di debito di baseline colmati su scelta esplicita di Fabio (U-023, U-027), 3 valutati non applicabili allo stack (verificato su Pronostick e Pronostick.Code). PATCH applicata: verifica di applicabilità deve coprire entrambe le basi di codice, non solo il Pronostick reale |
+| **Ultimo aggiornamento** | 09/09/2026 |
+| **Ultima sessione** | RECEPISCI di 44 travasi pendenti (U-034–U-076, U-081) in `CLAUDE.md`, draft con audit sotto-agente Opus 5 prima di scrivere (verifica di ogni claim con grep sul codice reale). 33 applicati integralmente, 4 parziali, 7 non applicabili verificati, 1 debito di baseline lasciato fuori consapevolmente (sezione "Template design doc" mai ricevuta). `U-065` (AbortSignal su fetch) ha rivelato un buco reale: 8 `fetch('/api/proxy')` senza timeout lato client — regola recepita, fix rimandato a task dedicato |
 | **Deploy** | https://pronostick.netlify.app/ |
 | **GitHub** | Mondor89/Pronostick |
 | **Tier Anthropic** | Tier 1 (modello consigliato: Haiku) |
@@ -48,6 +48,7 @@ App funzionante e deployata, nessun bug noto aperto. Roadmap Memoria AI (vedi Ta
 
 ### Priorità Bassa
 - [ ] Rivedere a mano le ~15 righe segnalate dal nuovo controllo [5] di `check-known-bug-patterns.sh` (blocchi `innerHTML=` senza `escapeHtml()` nelle vicinanze) — probabili falsi positivi (es. `innerHTML=''` per svuotare un contenitore), ma non ancora verificate una per una
+- [ ] **Aggiungere `AbortSignal.timeout()` agli 8 `fetch('/api/proxy')` di `index.html`** (righe 2686, 2848, 2917, 3266, 3427, 4637, 4672, 4810). Valore appena sopra il limite Netlify di 26s; catturare `TimeoutError`/`AbortError` e mapparli sul messaggio di timeout già esistente; guardia `typeof AbortSignal.timeout === 'function'` per Safari <16 / Chrome <103. Il timeout lato client **non** annulla la chiamata Anthropic già partita — nessun retry automatico senza valutarne il costo (Principio Prodotto #3). Origine: travaso `U-065`, RECEPISCI del 09/09/2026
 
 ---
 
@@ -63,6 +64,7 @@ App funzionante e deployata, nessun bug noto aperto. Roadmap Memoria AI (vedi Ta
 - [x] Passo 3 — collegamento al meccanismo di manutenzione dei template: campo `AMBITO` nel comando PATCH, deposito patch verso `Template Claude\patch\_inbox\` in REGISTRA Fase 1, blocco `## Allineamento al template` (baseline 19/08/2026, `Travasi recepiti: U-001`) in `CLAUDE.md` (20/08/2026)
 - [x] Recepiti i 7 travasi pendenti dal registro (U-003, U-016–U-021): controlli Gestione modello, sezione sotto-agenti, controllo rimandi interni, riga Stato Attuale sempre aggiornata, pattern `.env`/dotenv — `Travasi recepiti` aggiornato in `CLAUDE.md` (22/08/2026)
 - [x] RECEPISCI dei 12 travasi successivi (U-022–U-033): audit pre-scrittura via sotto-agente (Opus 5) su richiesta di Fabio, 2 casi di debito di baseline colmati (U-023 frase "Ambito della regola", U-027 nuova sezione su evolvere in versione online), 3 valutati non applicabili (U-025/U-029/U-030 — nessun server locale con validazione Origin, nessuna richiesta di rete verso URL utente, nessun comando di sistema esterno, verificato su entrambe le basi di codice), 1 bug reale trovato e documentato (`setTimeout` in `index.html:2780`, vedi Bug Noti). PATCH applicata: la verifica di applicabilità di un travaso deve coprire anche `Pronostick.Code/dashboard.html`, non solo il Pronostick reale (25/08/2026)
+- [x] RECEPISCI dei 44 travasi successivi (U-034–U-076, U-081): draft con audit sotto-agente Opus 5 prima di scrivere (ogni claim di applicabilità verificato con grep sul codice reale, su entrambe le basi di codice). 33 applicati integralmente, 4 parziali (U-052, U-061, U-064, U-075), 7 non applicabili verificati (U-043, U-047, U-048, U-049, U-066, U-067, U-068), 1 debito di baseline (sezione "Template design doc") lasciato fuori per scelta esplicita di Fabio. `U-065` ha rivelato un buco reale di codice (8 `fetch('/api/proxy')` senza `AbortSignal`) — regola recepita subito, fix rimandato a task dedicato (09/09/2026)
 
 ---
 
@@ -84,6 +86,7 @@ I bug precedenti sono compressi in Archivio Log (chiusi tutti in sessione del 14
 | 20/08/2026 | Eseguito il Passo 3 (`Template Claude\docs\passo3_collegamento_progetti.md`): aggiunto campo `AMBITO` al comando PATCH, passo di deposito patch universali in `patch/_inbox/` durante REGISTRA Fase 1, blocco di allineamento con baseline 19/08/2026 (`Travasi recepiti: U-001`) | Pronostick era antecedente al meccanismo di manutenzione dei template — senza questo collegamento una lezione universale trovata qui restava intrappolata nel `CLAUDE.md` locale invece di raggiungere gli altri progetti |
 | 22/08/2026 | Recepiti i 7 travasi pendenti (U-003, U-016–U-021) invece di aspettare una sessione dedicata futura; nessuno introduceva conflitti con le regole esistenti | Fabio ha chiesto esplicitamente "recepisci"; il confronto per ID (non per testo) contro il registro non lasciava ambiguità sul cosa applicare |
 | 25/08/2026 | Recepiti i 12 travasi successivi (U-022–U-033), inclusi 2 casi di debito di baseline (U-023, U-027) applicati per scelta esplicita di Fabio invece di essere saltati | L'audit pre-scrittura (sotto-agente Opus 5, richiesto da Fabio dato il batch di patch su sezioni condivise) ha trovato correzioni sostanziali su quasi tutti i punti — confermato che vale la pena farlo prima di scrivere, non solo a lavoro fatto |
+| 09/09/2026 | Recepiti i 44 travasi successivi (U-034–U-076, U-081) in un'unica sessione, con il draft interamente prodotto da un sotto-agente Opus 5 (verifica di ogni applicabilità con grep sul codice, non solo a tavolino) prima di scrivere nei file veri. Debito di baseline sul "Template design doc" lasciato fuori consapevolmente: Pronostick copre già lo stesso scopo con REVISIONA + VERIFICA-SICUREZZA. Fix di `U-065` (AbortSignal) rimandato a task dedicato invece di essere applicato nella stessa sessione | Scala mai testata prima (batch precedente più grande: 12 ID) — delegare l'intero draft a un sotto-agente ha tenuto la sessione principale entro un turno gestibile; il Limite di complessità per sessione ha guidato la scelta di separare la regola (scritta subito) dal fix di codice (rimandato) |
 
 ---
 
@@ -104,6 +107,7 @@ I bug precedenti sono compressi in Archivio Log (chiusi tutti in sessione del 14
 | Data | Attività |
 |------|----------|
 | 25/08/2026 | RIEPILOGO, poi RECEPISCI dei 12 travasi pendenti (U-022–U-033) in `CLAUDE.md`: audit pre-scrittura via sotto-agente Opus 5 (batch su sezioni condivise), 2 debiti di baseline colmati su scelta di Fabio (U-023, U-027), 3 non applicabili verificati su Pronostick + Pronostick.Code (U-025/029/030), 1 istanza di bug reale citata (`setTimeout` in `index.html:2780`). REGISTRA: Fase 1 trovata 1 PATCH (la verifica di applicabilità di un travaso deve coprire entrambe le basi di codice, non solo `index.html`/`proxy.js` — emerso da una domanda diretta di Fabio), applicata a `CLAUDE.md`; compressa in Archivio Log la voce del 22/08/2026. |
+| 09/09/2026 | RIEPILOGO, poi RECEPISCI dei 44 travasi pendenti (U-034–U-076, U-081): escalation a Opus 5 proposta e confermata per la scala del lavoro, draft completo delegato a un sotto-agente Opus 5 (33 applicati integralmente, 4 parziali, 7 non applicabili verificati con grep, 1 debito di baseline). `U-065` ha rivelato un buco reale (8 `fetch('/api/proxy')` senza `AbortSignal`, timeout Netlify 26s): regola + riga sicurezza + task scritti, fix di codice rimandato su decisione di Fabio. Debito di baseline sul "Template design doc" lasciato fuori consapevolmente. `CLAUDE.md`, `pronostick_sicurezza.md`, `pronostick_stato.md` aggiornati. |
 
 ## Archivio Log
 > Sessioni e decisioni più vecchie, spostate qui il 14-26/07/2026 per restare sotto le 150 righe — dettaglio ridotto, il codice/git history restano la fonte primaria per i dettagli tecnici.
