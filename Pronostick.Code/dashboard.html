@@ -425,14 +425,20 @@ function renderMoneyStats(){
     return;
   }
 
-  let investito = 0, vinto = 0;
+  let investito = 0, vinto = 0, esclusiRoi = 0;
   allPronostici.forEach(p => {
     const d = p.data;
     if (d.status !== 'vinto' && d.status !== 'perso') return;
     const imp = parseFloat(d.importo_giocato) || 0;
     if (!imp) return;
-    investito += imp;
-    if (d.status === 'vinto') vinto += imp * (parseFloat(d.quota_reale) || 1);
+    if (d.status === 'vinto') {
+      const qr = parseFloat(d.quota_reale);
+      if (!qr) { esclusiRoi++; return; } // quota reale mancante: esclude dal ROI invece di stimare
+      investito += imp;
+      vinto += imp * qr;
+    } else {
+      investito += imp;
+    }
   });
   const profitto = vinto - investito;
   const roi = investito > 0 ? ((profitto / investito) * 100).toFixed(1) : null;
@@ -460,6 +466,20 @@ function renderMoneyStats(){
     tile.appendChild(v);
     bar.appendChild(tile);
   });
+
+  let note = document.getElementById('moneyBarNote');
+  if (esclusiRoi > 0) {
+    if (!note) {
+      note = document.createElement('div');
+      note.id = 'moneyBarNote';
+      note.style.cssText = 'font-size:0.78rem;color:var(--muted);margin:-12px 0 16px;';
+      bar.insertAdjacentElement('afterend', note);
+    }
+    note.textContent = '⚠️ ' + esclusiRoi + ' vint' + (esclusiRoi === 1 ? 'o' : 'i') + ' escl' + (esclusiRoi === 1 ? 'uso' : 'usi') + ' dal ROI (quota reale mancante)';
+    note.style.display = 'block';
+  } else if (note) {
+    note.style.display = 'none';
+  }
 
   renderRoiChart();
 }
@@ -503,8 +523,11 @@ function renderRoiChart(){
   const data = [0];
   entries.forEach(d => {
     const imp = parseFloat(d.importo_giocato);
-    if (d.status === 'vinto') cumulative += imp * (parseFloat(d.quota_reale) || 1) - imp;
-    else cumulative -= imp;
+    if (d.status === 'vinto') {
+      const qr = parseFloat(d.quota_reale);
+      if (!qr) return; // quota reale mancante: esclude dal grafico invece di stimare
+      cumulative += imp * qr - imp;
+    } else cumulative -= imp;
     labels.push((d.team1 || '?').slice(0, 3) + '-' + (d.team2 || '?').slice(0, 3));
     data.push(parseFloat(cumulative.toFixed(2)));
   });

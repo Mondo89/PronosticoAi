@@ -1546,7 +1546,7 @@ body { padding-bottom: calc(70px + env(safe-area-inset-bottom)); } /* space for 
       <div class="guida-card-title">⚡ Value Bet — cos'è e perché conta</div>
       <div class="guida-card-text">
         Un Value Bet è quando la quota del bookmaker vale <strong>più</strong> di quanto la probabilità reale suggerirebbe.<br><br>
-        <strong>Esempio:</strong> L'AI stima 60% di probabilità per una vittoria. Il bookmaker quota 2.00 (che implica 50%). Il calcolo: 0.60 × 2.00 = 1.20 → maggiore di 1 = VALUE BET ✅<br><br>
+        <strong>Esempio:</strong> L'AI stima 60% di probabilità per una vittoria. Il bookmaker quota 2.00 (che implica 50%). Il calcolo: 0.60 × 2.00 = 1.20 → maggiore di 1.05 = VALUE BET ✅ (serve un margine oltre il pareggio matematico, non basta superare 1)<br><br>
         Nel lungo periodo, scommettere solo sui Value Bet è l'unica strategia matematicamente profittevole.
         <span class="highlight">💡 Quando vedi il badge ⚡ VALUE BET dorato, quella scommessa vale matematicamente la pena.</span>
       </div>
@@ -1647,7 +1647,7 @@ body { padding-bottom: calc(70px + env(safe-area-inset-bottom)); } /* space for 
         </div>
         <div class="faq-item" onclick="toggleFaq(this)">
           <div class="faq-q">Come funziona il grafico ROI nelle statistiche? <span class="faq-arrow">▼</span></div>
-          <div class="faq-a">Il grafico si costruisce automaticamente dai pronostici che hai salvato con un importo e verificato. Ogni partita vinta aggiunge la vincita, ogni partita persa sottrae l'importo giocato. Più dati hai, più è accurato.</div>
+          <div class="faq-a">Il grafico si costruisce automaticamente dai pronostici che hai salvato con un importo e verificato. Ogni partita vinta aggiunge la vincita (serve la quota reale — senza, quella partita è esclusa dal calcolo invece di essere stimata), ogni partita persa sottrae l'importo giocato. Più dati hai, più è accurato.</div>
         </div>
         <div class="faq-item" onclick="toggleFaq(this)">
           <div class="faq-q">Posso usare PRONOSTICK su più dispositivi? <span class="faq-arrow">▼</span></div>
@@ -3803,14 +3803,17 @@ function renderStats() {
   const totale = history.length;
   const winRate = verified.length ? Math.round(vinti / verified.length * 100) : 0;
 
-  let totalInvestito = 0, totalVinto = 0;
+  let totalInvestito = 0, totalVinto = 0, esclusiRoi = 0;
   verified.forEach(function(e) {
     const imp = parseFloat(e.importo_giocato) || 0;
     if (!imp) return;
-    totalInvestito += imp;
     if (e.status === 'vinto') {
-      const q = parseFloat(e.quota_reale) || parseFloat(e.quota) || 1;
-      totalVinto += imp * q;
+      const qr = parseFloat(e.quota_reale);
+      if (!qr) { esclusiRoi++; return; } // quota reale mancante: esclude dal ROI invece di stimare
+      totalInvestito += imp;
+      totalVinto += imp * qr;
+    } else {
+      totalInvestito += imp;
     }
   });
   const roi = totalInvestito > 0 ? ((totalVinto - totalInvestito) / totalInvestito * 100).toFixed(1) : null;
@@ -3850,7 +3853,8 @@ function renderStats() {
   document.getElementById('roiFooter').innerHTML =
     '<span class="roi-stat">Investito: <strong>€' + totalInvestito.toFixed(2) + '</strong></span>' +
     '<span class="roi-stat">Vinto: <strong>€' + totalVinto.toFixed(2) + '</strong></span>' +
-    '<span class="roi-stat" style="color:' + (parseFloat(profittoReale) >= 0 ? 'var(--accent)' : 'var(--danger)') + '">Profitto: <strong>' + (parseFloat(profittoReale) >= 0 ? '+' : '') + '€' + profittoReale + '</strong></span>';
+    '<span class="roi-stat" style="color:' + (parseFloat(profittoReale) >= 0 ? 'var(--accent)' : 'var(--danger)') + '">Profitto: <strong>' + (parseFloat(profittoReale) >= 0 ? '+' : '') + '€' + profittoReale + '</strong></span>' +
+    (esclusiRoi > 0 ? '<span class="roi-stat" style="color:var(--muted)">⚠️ ' + esclusiRoi + ' vint' + (esclusiRoi === 1 ? 'o' : 'i') + ' escl' + (esclusiRoi === 1 ? 'uso' : 'usi') + ' dal ROI (quota reale mancante)</span>' : '');
 
   renderBiasPanel(history);
 }
@@ -3875,8 +3879,11 @@ function renderRoiChart(history) {
   const data = [0];
   entries.forEach(function(e) {
     const imp = parseFloat(e.importo_giocato);
-    if (e.status === 'vinto') cumulative += imp * (parseFloat(e.quota_reale) || parseFloat(e.quota) || 1) - imp;
-    else cumulative -= imp;
+    if (e.status === 'vinto') {
+      const qr = parseFloat(e.quota_reale);
+      if (!qr) return; // quota reale mancante: esclude dal grafico invece di stimare
+      cumulative += imp * qr - imp;
+    } else cumulative -= imp;
     labels.push(e.team1.slice(0,3) + '-' + e.team2.slice(0,3));
     data.push(parseFloat(cumulative.toFixed(2)));
   });
@@ -4173,7 +4180,7 @@ function buildCompactCardDOM(e) {
   var verificaSummary = '';
   if (e.verifica) {
     var vc = e.verifica.esito_scommessa === 'VINTO' ? 'var(--accent)' : e.verifica.esito_scommessa === 'PERSO' ? 'var(--danger)' : 'var(--gold)';
-    verificaSummary = '<span style="font-size:0.7rem;color:' + vc + ';margin-left:6px;">' + (e.verifica.punteggio_reale || '') + '</span>';
+    verificaSummary = '<span style="font-size:0.7rem;color:' + vc + ';margin-left:6px;">' + escapeHtml(e.verifica.punteggio_reale || '') + '</span>';
   }
 
   // Create outer card div using DOM
@@ -4645,7 +4652,7 @@ async function verificaRisultato(id) {
   } catch(e) { risultatoWeb = ''; }
 
   // AI valuta se il pronostico era corretto
-  const evalPrompt = 'Sei un analista sportivo. Devi valutare se un pronostico era corretto confrontandolo con il risultato reale.\n\n'
+  const evalPrompt = 'Sei un analista sportivo. Devi valutare se un pronostico era corretto confrontandolo con il risultato reale. La data di oggi è ' + new Date().toLocaleDateString('it-IT') + '.\n\n'
     + 'PRONOSTICO ORIGINALE:\n'
     + '- Partita: ' + entry.team1 + ' vs ' + entry.team2 + '\n'
     + '- Data: ' + entry.matchDate + '\n'
@@ -4655,6 +4662,7 @@ async function verificaRisultato(id) {
     + '- Rischio stimato: ' + entry.rischio + '\n\n'
     + 'DATI TROVATI SUL WEB:\n'
     + (risultatoWeb || 'Nessun dato trovato online per questa partita.') + '\n\n'
+    + 'IMPORTANTE: non inventare mai il risultato. Basati SOLO sui dati trovati sopra. Se i dati web non riportano il punteggio, o la partita risulta non ancora giocata alla data odierna, imposta "risultato_trovato":false e "esito_scommessa":"NON_VERIFICABILE" invece di indovinare.\n\n'
     + 'Analizza e rispondi SOLO con JSON valido:\n'
     + '{\n'
     + '  "risultato_trovato": true o false,\n'
@@ -4725,7 +4733,7 @@ async function verificaRisultato(id) {
 
   } catch(err) {
     if (!handleApiError(err, null)) {
-      if (panel) panel.innerHTML = '<div style="padding:14px;color:var(--danger);font-size:0.85rem">❌ Errore verifica: ' + err.message + '</div>';
+      if (panel) panel.innerHTML = '<div style="padding:14px;color:var(--danger);font-size:0.85rem">❌ Errore verifica: ' + escapeHtml(err.message) + '</div>';
       if (panel) panel.classList.add('visible');
     }
   }
