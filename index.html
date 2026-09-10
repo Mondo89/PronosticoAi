@@ -163,7 +163,7 @@ textarea{resize:vertical;min-height:80px;}
 .storico-title{font-family:'Bebas Neue',sans-serif;font-size:1.8rem;letter-spacing:2px;}
 
 /* Filter tabs */
-.filter-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:24px;}
+.filter-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:24px;}
 .filter-tab{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 10px;cursor:pointer;transition:all 0.2s;text-align:center;position:relative;overflow:hidden;}
 .filter-tab::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity 0.2s;}
 .filter-tab:hover{transform:translateY(-2px);}
@@ -181,15 +181,21 @@ textarea{resize:vertical;min-height:80px;}
 .filter-tab.tab-persi.active{background:rgba(255,71,87,0.06);border-color:rgba(255,71,87,0.45);}
 .filter-tab.tab-persi.active::before{background:linear-gradient(135deg,rgba(255,71,87,0.06),transparent);opacity:1;}
 
-.ft-icon{font-size:1.5rem;margin-bottom:6px;display:block;}
-.ft-label{font-size:0.65rem;font-weight:600;letter-spacing:2px;text-transform:uppercase;margin-bottom:4px;display:block;}
-.ft-count{font-family:'Bebas Neue',sans-serif;font-size:2rem;line-height:1;display:block;}
+.filter-tab.tab-pareggio{border-color:rgba(77,166,255,0.2);}
+.filter-tab.tab-pareggio.active{background:rgba(77,166,255,0.08);border-color:rgba(77,166,255,0.5);}
+.filter-tab.tab-pareggio.active::before{background:linear-gradient(135deg,rgba(77,166,255,0.08),transparent);opacity:1;}
+
+.ft-icon{font-size:1.3rem;margin-bottom:6px;display:block;}
+.ft-label{font-size:0.58rem;font-weight:600;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;display:block;}
+.ft-count{font-family:'Bebas Neue',sans-serif;font-size:1.7rem;line-height:1;display:block;}
 .filter-tab.tab-attesa .ft-label{color:var(--gold);}
 .filter-tab.tab-attesa .ft-count{color:var(--gold);}
 .filter-tab.tab-vinti .ft-label{color:var(--accent);}
 .filter-tab.tab-vinti .ft-count{color:var(--accent);}
 .filter-tab.tab-persi .ft-label{color:var(--danger);}
 .filter-tab.tab-persi .ft-count{color:var(--danger);}
+.filter-tab.tab-pareggio .ft-label{color:var(--accent3);}
+.filter-tab.tab-pareggio .ft-count{color:var(--accent3);}
 
 .storico-empty{text-align:center;padding:40px 20px;color:var(--muted);font-size:0.9rem;border:1px dashed var(--border);border-radius:10px;}
 .storico-list{display:flex;flex-direction:column;gap:16px;}
@@ -199,7 +205,7 @@ textarea{resize:vertical;min-height:80px;}
 .status-attesa{background:rgba(255,215,0,0.12);color:var(--gold);border:1px solid rgba(255,215,0,0.3);}
 .status-vinto{background:rgba(0,229,160,0.12);color:var(--accent);border:1px solid rgba(0,229,160,0.3);}
 .status-perso{background:rgba(255,71,87,0.1);color:var(--danger);border:1px solid rgba(255,71,87,0.25);}
-.status-pareggio{background:rgba(255,215,0,0.1);color:var(--gold);border:1px solid rgba(255,215,0,0.2);}
+.status-pareggio{background:rgba(77,166,255,0.1);color:var(--accent3);border:1px solid rgba(77,166,255,0.2);}
 
 .pronostico-tag{font-family:'Bebas Neue',sans-serif;font-size:1rem;color:var(--accent);letter-spacing:1px;}
 .confidence-mini{font-family:monospace;font-size:0.75rem;color:var(--muted);}
@@ -613,7 +619,7 @@ textarea{resize:vertical;min-height:80px;}
   gap: 12px; transition: border-color 0.2s;
 }
 .cons-card.alta { border-left-color: var(--accent); }
-.cons-card.media { border-left-color: var(--gold); }
+.cons-card.media { border-left-color: var(--accent2); }
 .cons-card.bassa { border-left-color: var(--muted); }
 .cons-badge {
   font-size: 0.6rem; font-weight: 700; letter-spacing: 1px;
@@ -621,7 +627,7 @@ textarea{resize:vertical;min-height:80px;}
   flex-shrink: 0; margin-top: 2px;
 }
 .cons-badge.alta { background: rgba(0,229,160,0.12); color: var(--accent); }
-.cons-badge.media { background: rgba(255,215,0,0.12); color: var(--gold); }
+.cons-badge.media { background: rgba(255,107,53,0.12); color: var(--accent2); }
 .cons-badge.bassa { background: rgba(107,117,145,0.15); color: var(--muted); }
 .cons-body { flex: 1; }
 .cons-mercato { font-family: 'Bebas Neue', sans-serif; font-size: 1rem; letter-spacing: 1px; color: var(--text); margin-bottom: 3px; }
@@ -748,7 +754,7 @@ textarea{resize:vertical;min-height:80px;}
 .bias-item { display:flex; align-items:flex-start; gap:10px; padding:10px 0; border-bottom:1px solid var(--border); }
 .bias-item:last-child { border-bottom:none; }
 .bias-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; margin-top:4px; }
-.bias-dot.warn { background:var(--gold); }
+.bias-dot.warn { background:var(--accent2); }
 .bias-dot.ok { background:var(--accent); }
 .bias-dot.bad { background:var(--danger); }
 .bias-text { font-size:0.82rem; color:#c5cad8; line-height:1.6; }
@@ -1019,7 +1025,7 @@ body { padding-bottom: calc(70px + env(safe-area-inset-bottom)); } /* space for 
 .hcard:hover { border-color:rgba(0,229,160,0.25); }
 .hcard.vinto  { border-left:3px solid var(--accent); }
 .hcard.perso  { border-left:3px solid var(--danger); }
-.hcard.pareggio { border-left:3px solid var(--gold); }
+.hcard.pareggio { border-left:3px solid var(--accent3); }
 .hcard-compact { transition:background 0.15s; }
 .hcard-compact:hover { background:rgba(255,255,255,0.02); }
 </style>
@@ -1340,6 +1346,11 @@ body { padding-bottom: calc(70px + env(safe-area-inset-bottom)); } /* space for 
       <span class="ft-label">Persi</span>
       <span class="ft-count" id="fcount-perso">0</span>
     </div>
+    <div class="filter-tab tab-pareggio" onclick="setFilter('pareggio')" id="ftab-pareggio">
+      <span class="ft-icon">➖</span>
+      <span class="ft-label">Pareggio</span>
+      <span class="ft-count" id="fcount-pareggio">0</span>
+    </div>
   </div>
 
   <!-- Date filter -->
@@ -1460,8 +1471,9 @@ body { padding-bottom: calc(70px + env(safe-area-inset-bottom)); } /* space for 
     <div class="guida-card">
       <div class="guida-card-title">🌐 Web Search ON/OFF — quando usarla</div>
       <div class="guida-card-text">
-        <strong>Web Search ON</strong> — l'AI cerca dati aggiornati su infortuni, form, quote. Costo ~$0.14 per analisi. Usala per partite importanti o quando vuoi i dati più freschi.<br><br>
-        <strong>Web Search OFF</strong> — l'AI usa solo la sua conoscenza interna. Costo ~$0.04 per analisi. Va bene per partite di grandi club molto conosciuti (Inter, Juventus, Real Madrid).
+        <strong>Web Search ON</strong> — l'AI cerca dati aggiornati su infortuni, form, quote. Costo ~$0.14 per analisi con Haiku (il modello di default). Usala per partite importanti o quando vuoi i dati più freschi.<br><br>
+        <strong>Web Search OFF</strong> — l'AI usa solo la sua conoscenza interna. Costo ~$0.04 per analisi con Haiku. Va bene per partite di grandi club molto conosciuti (Inter, Juventus, Real Madrid).<br><br>
+        Questi costi valgono per Haiku: con un modello più potente (Sonnet, Opus) salgono in proporzione al suo prezzo — fino a 5 volte con Opus. Il pannello costi nel tab Analizza mostra sempre la stima aggiornata sul modello che hai selezionato.
         <span class="highlight">💡 Risparmia usando Web Search OFF per i test e ON solo per le partite su cui vuoi davvero scommettere.</span>
       </div>
     </div>
@@ -1587,6 +1599,20 @@ body { padding-bottom: calc(70px + env(safe-area-inset-bottom)); } /* space for 
   <!-- ALTRE FUNZIONI -->
   <div class="guida-content" id="guida-funzioni">
     <div class="guida-card">
+      <div class="guida-card-title">📋 Cerca Quote Bookmaker</div>
+      <div class="guida-card-text">
+        Nel tab ⚡ Analizza, il toggle "Cerca Quote" fa cercare all'AI le quote reali su un bookmaker specifico (Snai, Sisal, Bet365...) e le compila automaticamente nella tabella, invece di doverle inserire a mano. Costo aggiuntivo ~$0.08 con Haiku (scala col modello, come gli altri costi — vedi il pannello nel tab Analizza).<br><br>
+        <strong>Attenzione:</strong> se attivi il toggle devi selezionare un bookmaker dal menu a tendina che appare — con il toggle ON ma nessun bookmaker scelto, "Analizza" si blocca con un avviso finché non lo selezioni. Se l'AI non trova le quote per quella partita su quel bookmaker, l'analisi si ferma del tutto (non prosegue senza quote): inseriscile a mano nella sezione "Quote Bookmaker" oppure disattiva il toggle e riprova.
+      </div>
+    </div>
+    <div class="guida-card">
+      <div class="guida-card-title">📎 Allega file dati</div>
+      <div class="guida-card-text">
+        Nel tab ⚡ Analizza puoi trascinare o caricare file CSV, TXT, JSON o TSV con dati che hai già (statistiche stagionali, storico scontri diretti, rendimento giocatori). Il contenuto viene letto e inviato all'AI insieme al resto della richiesta, per affinare il pronostico con dati che la ricerca web da sola potrebbe non trovare.<br><br>
+        <strong>Attenzione:</strong> di ogni file vengono inviati solo i primi ~3000 caratteri — con file più lunghi, metti in cima i dati più importanti.
+      </div>
+    </div>
+    <div class="guida-card">
       <div class="guida-card-title">🎯 Giocata Consigliata</div>
       <div class="guida-card-text">
         Non hai una partita specifica in mente? Nella tab 🎯 Giocata imposti un budget e un periodo (oggi, weekend, prossima settimana...): l'AI scansiona da sola le partite su più sport, sceglie le occasioni più sicure/value e costruisce automaticamente la giocata — singola o combinata — più adatta al budget.<br><br>
@@ -1635,7 +1661,7 @@ body { padding-bottom: calc(70px + env(safe-area-inset-bottom)); } /* space for 
         </div>
         <div class="faq-item" onclick="toggleFaq(this)">
           <div class="faq-q">Quanto costa ogni analisi? <span class="faq-arrow">▼</span></div>
-          <div class="faq-a">Con Web Search ON circa $0.10-0.15 per analisi completa. Con Web Search OFF circa $0.03-0.05. Con $5 di credito Anthropic fai 30-50 analisi complete con web search, o 100+ senza.</div>
+          <div class="faq-a">Con Haiku (il modello di default): Web Search ON circa $0.10-0.15 per analisi completa, Web Search OFF circa $0.03-0.05. Con $5 di credito Anthropic fai 30-50 analisi complete con web search, o 100+ senza. Con Sonnet il costo è 2-3 volte più alto, con Opus fino a 5 volte — il pannello costi nel tab Analizza mostra sempre la stima sul modello che hai scelto.</div>
         </div>
         <div class="faq-item" onclick="toggleFaq(this)">
           <div class="faq-q">Lo storico è sicuro? Non lo vede nessuno? <span class="faq-arrow">▼</span></div>
@@ -1643,7 +1669,7 @@ body { padding-bottom: calc(70px + env(safe-area-inset-bottom)); } /* space for 
         </div>
         <div class="faq-item" onclick="toggleFaq(this)">
           <div class="faq-q">Quale modello AI devo usare? <span class="faq-arrow">▼</span></div>
-          <div class="faq-a">Haiku 4.5 è il più veloce ed economico, ottimo per fare pratica. Sonnet 4.5 è il modello consigliato di default — buon equilibrio tra precisione e costo. Sonnet 5 e Opus 4.8 sono più potenti e costano di più: usali per le partite importanti su cui vuoi davvero scommettere.</div>
+          <div class="faq-a">Haiku 4.5 è il modello di default — veloce, economico e senza i limiti di frequenza più stretti che gli altri modelli hanno sul piano attuale. Sonnet 4.5/5 sono un buon equilibrio tra precisione e costo. Opus 4.8/5 sono i più potenti e costano di più: usali per le partite importanti su cui vuoi davvero scommettere.</div>
         </div>
         <div class="faq-item" onclick="toggleFaq(this)">
           <div class="faq-q">Come funziona il grafico ROI nelle statistiche? <span class="faq-arrow">▼</span></div>
@@ -1697,10 +1723,11 @@ body { padding-bottom: calc(70px + env(safe-area-inset-bottom)); } /* space for 
   <div class="settings-card" style="margin-bottom:16px;">
     <div style="font-family:'Bebas Neue',sans-serif;font-size:0.9rem;letter-spacing:2px;color:var(--text);margin-bottom:12px;">🤖 Modello AI</div>
     <select id="modelSelect" onchange="saveModel()" style="width:100%;background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:9px 12px;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:0.85rem;outline:none;">
-      <option value="claude-haiku-4-5-20251001">claude-haiku-4.5 ⚡ (veloce, economico)</option>
-      <option value="claude-sonnet-4-5-20250929">claude-sonnet-4.5 ⭐ (consigliato)</option>
+      <option value="claude-haiku-4-5-20251001">claude-haiku-4.5 ⚡ ⭐ (consigliato)</option>
+      <option value="claude-sonnet-4-5-20250929">claude-sonnet-4.5 (equilibrato)</option>
       <option value="claude-sonnet-5">claude-sonnet-5 (ottimo)</option>
-      <option value="claude-opus-4-8">claude-opus-4.8 (più potente)</option>
+      <option value="claude-opus-4-8">claude-opus-4.8 (potente)</option>
+      <option value="claude-opus-5">claude-opus-5 🚀 (il più potente)</option>
     </select>
   </div>
 
@@ -1728,7 +1755,7 @@ body { padding-bottom: calc(70px + env(safe-area-inset-bottom)); } /* space for 
   <button class="status-option" style="color:var(--gold)" onclick="setStatus('attesa')">⏳ In Attesa</button>
   <button class="status-option" style="color:var(--accent)" onclick="setStatus('vinto')">✅ Vinto</button>
   <button class="status-option" style="color:var(--danger)" onclick="setStatus('perso')">❌ Perso</button>
-  <button class="status-option" style="color:var(--gold)" onclick="setStatus('pareggio')">➖ Pareggio</button>
+  <button class="status-option" style="color:var(--accent3)" onclick="setStatus('pareggio')">➖ Pareggio</button>
 </div>
 
 <!-- Import/Export Toast -->
@@ -2209,12 +2236,37 @@ function getCercaQuoteBookmaker() {
   return sel.value;
 }
 
+// Prezzi $/MTok (input, output) verificati su claude.com/pricing (10/09/2026).
+// Il moltiplicatore si deriva da questi prezzi, non è memorizzato a sé — altrimenti una riverifica
+// futura (vedi REGOLA DI AVVIO, controllo 30gg) non avrebbe modo di sapere quale prezzo era stato
+// assunto per calcolarlo, e potrebbe restare "giusto per caso" anche se i prezzi reali cambiano.
+const MODEL_PRICING = {
+  'claude-haiku-4-5-20251001': { input: 1,  output: 5 },
+  'claude-sonnet-4-5-20250929': { input: 3,  output: 15 },
+  'claude-sonnet-5':            { input: 2,  output: 10 },
+  'claude-opus-4-8':            { input: 5,  output: 25 },
+  'claude-opus-5':              { input: 5,  output: 25 },
+};
+function getModelCostMultiplier() {
+  const haiku = MODEL_PRICING['claude-haiku-4-5-20251001'];
+  const p = MODEL_PRICING[getModel()];
+  if (!p) return 1;
+  // Media input/output rispetto a Haiku (per questi modelli i due rapporti coincidono, ma la media
+  // regge anche se un futuro modello avesse un prezzo input/output sproporzionato).
+  return ((p.input / haiku.input) + (p.output / haiku.output)) / 2;
+}
+
 function updateCostPanel() {
   const webOn = isWebSearchEnabled();
   const cercaOn = isCercaQuoteEnabled();
-  const tokenCost = 0.04;
-  const webCost = 0.10;
-  const cercaCost = 0.08;
+  const mult = getModelCostMultiplier();
+  const tokenCost = 0.04 * mult;
+  // Approssimazione dichiarata: webCost/cercaCost includono una fee di ricerca per-chiamata
+  // indipendente dal modello (solo i token dei risultati scalano) — scalarle per intero col
+  // moltiplicatore sovrastima leggermente la parte web search su Sonnet/Opus. Scelta per restare
+  // con un solo numero da comunicare a Fabio invece di scomporre fee fissa + parte a token.
+  const webCost = 0.10 * mult;
+  const cercaCost = 0.08 * mult;
   let total = tokenCost;
   if (webOn) total += webCost;
   if (cercaOn) total += cercaCost;
@@ -2490,6 +2542,7 @@ function saveApiKey() {
 function saveModel() {
   const val = document.getElementById('modelSelect').value;
   localStorage.setItem('pronostick_model', val);
+  updateCostPanel();
   showToast('✅ Modello salvato: ' + val.split('-').slice(0,3).join('-'), 'success');
 }
 
@@ -2499,7 +2552,7 @@ function getModel() {
 
 // web_search_20260209 (dynamic filtering, più efficiente) è supportato solo da alcuni modelli.
 // Modelli non presenti in questa lista (es. Haiku 4.5, Sonnet 4.5) usano la variante base 20250305.
-const WEB_SEARCH_DYNAMIC_MODELS = ['claude-sonnet-5', 'claude-opus-4-8'];
+const WEB_SEARCH_DYNAMIC_MODELS = ['claude-sonnet-5', 'claude-opus-4-8', 'claude-opus-5'];
 function getWebSearchTool() {
   const type = WEB_SEARCH_DYNAMIC_MODELS.includes(getModel()) ? 'web_search_20260209' : 'web_search_20250305';
   return { type, name: 'web_search' };
@@ -2530,6 +2583,22 @@ function updateApiKeyUI() {
   document.querySelectorAll('.apikey-missing-banner').forEach(function(b) {
     b.style.display = key ? 'none' : 'flex';
   });
+  // Il <select> non ha un'opzione "selected" nell'HTML: senza questo, dopo un reload mostra
+  // sempre la prima opzione anche se il modello salvato è un altro (bug trovato 10/09/2026)
+  const modelSelect = document.getElementById('modelSelect');
+  if (modelSelect) {
+    const savedModel = getModel();
+    // Un ID salvato può non essere più tra le opzioni (modello ritirato, vedi Note permanenti) —
+    // senza questo controllo il <select> resterebbe vuoto e i costi mostrerebbero Haiku in silenzio
+    const known = [...modelSelect.options].some(function(o) { return o.value === savedModel; });
+    if (known) {
+      modelSelect.value = savedModel;
+    } else {
+      localStorage.setItem('pronostick_model', 'claude-haiku-4-5-20251001');
+      modelSelect.value = 'claude-haiku-4-5-20251001';
+      showToast('⚠️ Il modello salvato non è più disponibile — ripristinato Haiku 4.5', 'error');
+    }
+  }
 }
 
 // --- QUOTE BOOKMAKER TABLE -----------------------------------------------
@@ -2894,6 +2963,8 @@ function buildMemory(sport, competition) {
     text += '    🧠 Lezione: ' + v.nota_apprendimento + '\n\n';
   });
 
+  text += 'Nel JSON di risposta, valorizza "lezioni_applicate" con quante di queste lezioni hai davvero usato per correggere il ragionamento (0 se nessuna era pertinente) e "lezioni_note" con una spiegazione concreta di quali e come — non un riassunto vago, e non lasciarlo null se lezioni_applicate è maggiore di 0.\n';
+
   return { text, count: top.length };
 }
 
@@ -2909,7 +2980,7 @@ function buildPrompt(team1, team2, competition, matchDate, context, webText, mer
     return '    "mercato_' + key + '": { "consiglio":"es. Over 2.5", "probabilita":numero 0-100, "quota_stimata":"numero", "quota_bookmaker":"numero se trovata nel web search altrimenti null", "value_bet":true o false, "note":"breve motivazione" }';
   }).join(',\n');
 
-  return 'Sei un esperto analista di scommesse sportive con 20 anni di esperienza. La data di oggi è ' + new Date().toLocaleDateString('it-IT') + '. Analizza questa partita usando TUTTI i dati disponibili.\n\nSPORT: ' + selectedSport + '\nPARTITA: ' + team1 + ' vs ' + team2 + (competition ? '\nCOMPETIZIONE: ' + competition : '') + (matchDate ? '\nDATA PARTITA: ' + matchDate : '') + (context ? '\nCONTESTO: ' + context : '') + (quoteBookmaker ? '\n\nQUOTE BOOKMAKER REALI (fornite dall\'utente):\n' + quoteBookmaker + '\nUSA QUESTE QUOTE per calcolare il Value Bet reale. Consiglia SOLO mercati/soglie presenti nelle quote qui sopra.' : '') + mercatiSection + buildFileContext() + memorySection + webSection + '\n\nIMPORTANTE: Rispondi SEMPRE con JSON valido anche se non hai dati certi — usa le tue conoscenze generali sulle squadre. Non rifiutare di rispondere.\n\nISTRUZIONI VALUE BET:\n- Per ogni mercato, se hai trovato quote reali dei bookmaker nei dati web, confrontale con la probabilità stimata\n- Una scommessa è VALUE BET se: (probabilità_stimata / 100) × quota_bookmaker > 1.05\n- Se non hai quote reali, usa quota_stimata per il calcolo\n\nISTRUZIONI COME_GIOCARLA:\n- Spiega in modo semplicissimo, come se parli a qualcuno che non ha mai scommesso\n- Indica: dove andare (bookmaker), cosa cercare, cosa cliccare, quanto mettere (max 5% budget)\n- Usa un linguaggio diretto, concreto, zero gergo tecnico\n\nRispondi SOLO con JSON valido, nessun testo prima o dopo:\n{\n  "pronostico_principale":"es. 1 o X o 2 o Over 2.5 o GG",\n  "descrizione_pronostico":"breve descrizione",\n  "quota_stimata":"numero es. 1.85",\n  "confidenza":numero 0-100,\n  "probabilita_1":numero,\n  "probabilita_x":numero,\n  "probabilita_2":numero,\n  "analisi_forma":"2-3 frasi",\n  "analisi_tattica":"2-3 frasi",\n  "fattori_chiave":"2-3 fattori",\n  "rischio":"BASSO o MEDIO o ALTO",\n  "risultato_esatto_ipotetico":"es. 2-1",\n  "consiglio_aggiuntivo":"alternativa o nota",\n  "dati_live_usati":true o false,\n  "lezioni_applicate": 0,\n  "lezioni_note": null,\n  "value_bet_principale":true o false,\n  "value_bet_score":"numero es. 1.24 oppure null",\n  "mercati": {\n' + mercatiSchema + '\n  },\n  "come_giocarla": {\n    "passo1":"es. Apri Snai, Bet365 o qualsiasi bookmaker",\n    "passo2":"es. Cerca la partita",\n    "passo3":"es. Seleziona il pronostico consigliato",\n    "passo4":"es. Aggiungi eventuali mercati extra",\n    "quota_da_cercare":"es. cerca quota minima 1.20",\n    "importo_consigliato":"es. Max 5% del budget",\n    "avvertenza":"Nessun pronostico è garantito",\n    "vale_la_pena":true o false\n  },\n  "mercati_consigliati": [\n    {\n      "mercato": "es. Over 2.5",\n      "motivo": "motivazione specifica per questa partita",\n      "priorita": "ALTA o MEDIA o BASSA",\n      "quota_indicativa": "numero es. 1.52"\n    }\n  ]\n}';
+  return 'Sei un esperto analista di scommesse sportive con 20 anni di esperienza. La data di oggi è ' + new Date().toLocaleDateString('it-IT') + '. Analizza questa partita usando TUTTI i dati disponibili.\n\nSPORT: ' + selectedSport + '\nPARTITA: ' + team1 + ' vs ' + team2 + (competition ? '\nCOMPETIZIONE: ' + competition : '') + (matchDate ? '\nDATA PARTITA: ' + matchDate : '') + (context ? '\nCONTESTO: ' + context : '') + (quoteBookmaker ? '\n\nQUOTE BOOKMAKER REALI (fornite dall\'utente):\n' + quoteBookmaker + '\nUSA QUESTE QUOTE per calcolare il Value Bet reale. Consiglia SOLO mercati/soglie presenti nelle quote qui sopra.' : '') + mercatiSection + buildFileContext() + memorySection + webSection + '\n\nIMPORTANTE: Rispondi SEMPRE con JSON valido, anche se non hai dati certi — non rifiutare mai di rispondere. Se non hai trovato dati aggiornati su un aspetto rilevante (es. formazioni, infortuni recenti, quote reali), puoi comunque generare il pronostico usando le tue conoscenze generali sulle squadre, ma DICHIARA cosa manca nel campo note_mancanti invece di presentare una stima come se fosse un dato certo.\n\nISTRUZIONI VALUE BET:\n- Per ogni mercato, se hai trovato quote reali dei bookmaker nei dati web, confrontale con la probabilità stimata\n- Una scommessa è VALUE BET se: (probabilità_stimata / 100) × quota_bookmaker > 1.05\n- Se non hai quote reali, usa quota_stimata per il calcolo\n\nISTRUZIONI COME_GIOCARLA:\n- Spiega in modo semplicissimo, come se parli a qualcuno che non ha mai scommesso\n- Indica: dove andare (bookmaker), cosa cercare, cosa cliccare, quanto mettere (max 5% budget)\n- Usa un linguaggio diretto, concreto, zero gergo tecnico\n\nRispondi SOLO con JSON valido, nessun testo prima o dopo:\n{\n  "pronostico_principale":"es. 1 o X o 2 o Over 2.5 o GG",\n  "descrizione_pronostico":"breve descrizione",\n  "quota_stimata":"numero es. 1.85",\n  "confidenza":numero 0-100,\n  "probabilita_1":numero,\n  "probabilita_x":numero,\n  "probabilita_2":numero,\n  "analisi_forma":"2-3 frasi",\n  "analisi_tattica":"2-3 frasi",\n  "fattori_chiave":"2-3 fattori",\n  "rischio":"BASSO o MEDIO o ALTO",\n  "risultato_esatto_ipotetico":"es. 2-1",\n  "consiglio_aggiuntivo":"alternativa o nota",\n  "dati_live_usati":true o false,\n  "lezioni_applicate": 0,\n  "lezioni_note": null,\n  "note_mancanti":"cosa non hai trovato/verificato, es. formazioni ufficiali non ancora uscite — oppure null se avevi tutto",\n  "value_bet_principale":true o false,\n  "value_bet_score":"numero es. 1.24 oppure null",\n  "mercati": {\n' + mercatiSchema + '\n  },\n  "come_giocarla": {\n    "passo1":"es. Apri Snai, Bet365 o qualsiasi bookmaker",\n    "passo2":"es. Cerca la partita",\n    "passo3":"es. Seleziona il pronostico consigliato",\n    "passo4":"es. Aggiungi eventuali mercati extra",\n    "quota_da_cercare":"es. cerca quota minima 1.20",\n    "importo_consigliato":"es. Max 5% del budget",\n    "avvertenza":"Nessun pronostico è garantito",\n    "vale_la_pena":true o false\n  },\n  "mercati_consigliati": [\n    {\n      "mercato": "es. Over 2.5",\n      "motivo": "motivazione specifica per questa partita",\n      "priorita": "ALTA o MEDIA o BASSA",\n      "quota_indicativa": "numero es. 1.52"\n    }\n  ]\n}';
 }
 
 
@@ -3034,6 +3105,7 @@ function saveCurrentPronostico() {
     come_giocarla: r.come_giocarla||null,
     lezioni_applicate: r.lezioni_applicate||0,
     lezioni_note: r.lezioni_note||null,
+    note_mancanti: r.note_mancanti||null,
     importo_giocato: getImportoGiocata(),
     quota_reale: null,
     bookmaker: '',
@@ -3286,7 +3358,7 @@ async function analizzaCombinata() {
 function renderCombinataResult(r, partite) {
   const result = document.getElementById('combinataResult');
   result.style.display = 'block';
-  const riskColor = r.rischio_combinata === 'BASSO' ? 'var(--accent)' : r.rischio_combinata === 'MEDIO' ? 'var(--gold)' : 'var(--danger)';
+  const riskColor = r.rischio_combinata === 'BASSO' ? 'var(--accent)' : r.rischio_combinata === 'MEDIO' ? 'var(--accent2)' : 'var(--danger)';
   const vale = r.vale_la_pena;
   const quotaReale = partite.every(function(p) { return p.quota_reale; })
     ? partite.reduce(function(acc, p) { return acc * parseFloat(p.quota_reale); }, 1).toFixed(2)
@@ -4072,27 +4144,30 @@ function renderHistory() {
     return true;
   });
   const listEl = document.getElementById('storicoList');
-  const counts = { attesa: 0, vinto: 0, perso: 0 };
+  const counts = { attesa: 0, vinto: 0, perso: 0, pareggio: 0 };
   history.forEach(function(e) {
     if (e.status === 'vinto') counts.vinto++;
     else if (e.status === 'perso') counts.perso++;
+    else if (e.status === 'pareggio') counts.pareggio++;
     else counts.attesa++;
   });
   document.getElementById('fcount-attesa').textContent = counts.attesa;
   document.getElementById('fcount-vinto').textContent = counts.vinto;
   document.getElementById('fcount-perso').textContent = counts.perso;
+  document.getElementById('fcount-pareggio').textContent = counts.pareggio;
 
   const filtered = history.filter(function(e) {
     if (activeFilter === 'vinto') return e.status === 'vinto';
     if (activeFilter === 'perso') return e.status === 'perso';
-    return e.status === 'attesa' || e.status === 'pareggio';
+    if (activeFilter === 'pareggio') return e.status === 'pareggio';
+    return e.status === 'attesa';
   });
 
   if (!filtered.length) {
     const periodoAttivo = dateFilterFrom || dateFilterTo;
     const emptyMsg = periodoAttivo
       ? '📅 Nessun pronostico nel periodo selezionato.'
-      : { attesa: '⏳ Nessun pronostico in attesa.', vinto: '🏆 Nessun pronostico vinto ancora.', perso: '📭 Nessun pronostico perso registrato.' }[activeFilter];
+      : { attesa: '⏳ Nessun pronostico in attesa.', vinto: '🏆 Nessun pronostico vinto ancora.', perso: '📭 Nessun pronostico perso registrato.', pareggio: '➖ Nessun pareggio registrato.' }[activeFilter];
     listEl.innerHTML = '<div class="storico-empty">' + emptyMsg + '</div>';
     return;
   }
@@ -4145,7 +4220,8 @@ function renderHistory() {
     const g = groups[gk];
     const gWon  = g.entries.filter(function(e){return e.status==='vinto';}).length;
     const gLost = g.entries.filter(function(e){return e.status==='perso';}).length;
-    const gWait = g.entries.filter(function(e){return e.status==='attesa'||e.status==='pareggio';}).length;
+    const gDraw = g.entries.filter(function(e){return e.status==='pareggio';}).length;
+    const gWait = g.entries.filter(function(e){return e.status==='attesa';}).length;
 
     // Group header
     var header = document.createElement('div');
@@ -4153,6 +4229,7 @@ function renderHistory() {
     var stats = g.entries.length + ' pronostici'
       + (gWon  ? ' · ' + gWon + ' vinti' : '')
       + (gLost ? ' · ' + gLost + ' persi' : '')
+      + (gDraw ? ' · ➖ ' + gDraw : '')
       + (gWait ? ' · ⏳ ' + gWait : '');
     header.innerHTML = '<span style="font-size:0.68rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);">' + g.label + '</span>'
       + '<span style="font-size:0.65rem;color:var(--muted);">(' + stats + ')</span>'
@@ -4174,12 +4251,12 @@ function buildCompactCardDOM(e) {
   var matchDate = e.matchDate || '';
   var sport = e.sport || '';
   var confidenza = e.confidenza ? e.confidenza + '%' : '';
-  var rischioColor = e.rischio === 'BASSO' ? 'var(--accent)' : e.rischio === 'MEDIO' ? 'var(--gold)' : 'var(--danger)';
+  var rischioColor = e.rischio === 'BASSO' ? 'var(--accent)' : e.rischio === 'MEDIO' ? 'var(--accent2)' : 'var(--danger)';
 
   // Build verificaSummary
   var verificaSummary = '';
   if (e.verifica) {
-    var vc = e.verifica.esito_scommessa === 'VINTO' ? 'var(--accent)' : e.verifica.esito_scommessa === 'PERSO' ? 'var(--danger)' : 'var(--gold)';
+    var vc = e.verifica.esito_scommessa === 'VINTO' ? 'var(--accent)' : e.verifica.esito_scommessa === 'PERSO' ? 'var(--danger)' : 'var(--accent3)';
     verificaSummary = '<span style="font-size:0.7rem;color:' + vc + ';margin-left:6px;">' + escapeHtml(e.verifica.punteggio_reale || '') + '</span>';
   }
 
@@ -4262,7 +4339,7 @@ function buildCompactCardDOM(e) {
   if (e.verifica) {
     var v = e.verifica;
     var headerClass = v.accuratezza === 'ESATTO' ? 'corretto' : v.accuratezza === 'SBAGLIATO' ? 'sbagliato' : 'parziale';
-    var esitoColor = v.esito_scommessa === 'VINTO' ? 'var(--accent)' : v.esito_scommessa === 'PERSO' ? 'var(--danger)' : 'var(--gold)';
+    var esitoColor = v.esito_scommessa === 'VINTO' ? 'var(--accent)' : v.esito_scommessa === 'PERSO' ? 'var(--danger)' : 'var(--accent3)';
     var esitoIcon = v.esito_scommessa === 'VINTO' ? '✅' : v.esito_scommessa === 'PERSO' ? '❌' : '➖';
     verificaDiv.innerHTML = '<div class="verifica-header ' + headerClass + '">'
       + '<span class="verifica-esito" style="color:' + esitoColor + '">' + esitoIcon + ' ' + escapeHtml(v.esito_scommessa) + ' — ' + escapeHtml(v.accuratezza) + '</span>'
@@ -4425,7 +4502,7 @@ function toggleDetail(id) {
 }
 
 function buildFullDetailHTML(e) {
-  const rc = e.rischio==='BASSO'?'#00e5a0':e.rischio==='MEDIO'?'#ffd700':'#ff4757';
+  const rc = e.rischio==='BASSO'?'#00e5a0':e.rischio==='MEDIO'?'#ff6b35':'#ff4757';
   const liveBadge = e.dati_live
     ? '<span style="background:rgba(0,229,160,0.12);border:1px solid rgba(0,229,160,0.3);border-radius:20px;padding:2px 9px;font-size:0.68rem;font-weight:600;color:var(--accent);">🌐 LIVE</span>'
     : '<span style="background:rgba(255,107,53,0.1);border:1px solid rgba(255,107,53,0.2);border-radius:20px;padding:2px 9px;font-size:0.68rem;font-weight:600;color:var(--accent2);">📚 STORICO</span>';
@@ -4439,7 +4516,11 @@ function buildFullDetailHTML(e) {
     : '';
 
   const lezioniBox = e.lezioni_note
-    ? '<div class="fd-card wide" style="border-color:rgba(255,215,0,0.2);background:rgba(255,215,0,0.03)"><div class="fd-card-title" style="color:var(--gold)">🧠 Lezioni Applicate (' + (e.lezioni_applicate||0) + ')</div><div class="fd-card-text">' + escapeHtml(e.lezioni_note) + '</div></div>'
+    ? '<div class="fd-card wide" style="border-color:rgba(155,89,182,0.25);background:rgba(155,89,182,0.04)"><div class="fd-card-title" style="color:#9b59b6">🧠 Lezioni Applicate (' + (e.lezioni_applicate||0) + ')</div><div class="fd-card-text">' + escapeHtml(e.lezioni_note) + '</div></div>'
+    : '';
+
+  const noteMancantiBox = e.note_mancanti
+    ? '<div class="fd-card wide" style="border-color:rgba(255,107,53,0.25);background:rgba(255,107,53,0.04)"><div class="fd-card-title" style="color:var(--accent2)">⚠️ Dati Non Trovati</div><div class="fd-card-text">' + escapeHtml(e.note_mancanti) + '</div></div>'
     : '';
 
   let mercatiSection = '';
@@ -4502,7 +4583,7 @@ function buildFullDetailHTML(e) {
     + '<div class="fd-card"><div class="fd-card-title">📈 Forma Recente</div><div class="fd-card-text">' + escapeHtml(e.analisi_forma||'—') + '</div></div>'
     + '<div class="fd-card"><div class="fd-card-title">♟️ Analisi Tattica</div><div class="fd-card-text">' + escapeHtml(e.analisi_tattica||'—') + '</div></div>'
     + '<div class="fd-card wide"><div class="fd-card-title">🔑 Fattori Chiave</div><div class="fd-card-text">' + escapeHtml(e.fattori_chiave||'—') + '</div></div>'
-    + consiglio + lezioniBox
+    + consiglio + noteMancantiBox + lezioniBox
     + '</div>'
     + mercatiSection
     + cgSection
@@ -4512,7 +4593,7 @@ function buildFullDetailHTML(e) {
 
 // --- RENDER RESULT ------------------------------------------------------------
 function renderResult(r, team1, team2, competition, webText, showSave, mercati, memoryCount) {
-  const rc = r.rischio==='BASSO'?'#00e5a0':r.rischio==='MEDIO'?'#ffd700':'#ff4757';
+  const rc = r.rischio==='BASSO'?'#00e5a0':r.rischio==='MEDIO'?'#ff6b35':'#ff4757';
 
   const liveBadge = r.dati_live_usati
     ? '<span style="display:inline-flex;align-items:center;gap:5px;background:rgba(0,229,160,0.12);border:1px solid rgba(0,229,160,0.3);border-radius:20px;padding:3px 10px;font-size:0.7rem;font-weight:600;letter-spacing:1px;color:var(--accent);margin-left:10px;">🌐 DATI LIVE</span>'
@@ -4523,11 +4604,15 @@ function renderResult(r, team1, team2, competition, webText, showSave, mercati, 
     : '';
 
   const memoryBadge = (memoryCount && memoryCount > 0)
-    ? '<span style="display:inline-flex;align-items:center;gap:5px;background:rgba(255,215,0,0.1);border:1px solid rgba(255,215,0,0.3);border-radius:20px;padding:3px 10px;font-size:0.7rem;font-weight:600;letter-spacing:1px;color:var(--gold);margin-left:6px;">🧠 ' + memoryCount + ' lezioni applicate</span>'
+    ? '<span style="display:inline-flex;align-items:center;gap:5px;background:rgba(155,89,182,0.1);border:1px solid rgba(155,89,182,0.3);border-radius:20px;padding:3px 10px;font-size:0.7rem;font-weight:600;letter-spacing:1px;color:#9b59b6;margin-left:6px;">🧠 ' + memoryCount + ' lezioni applicate</span>'
     : '';
 
   const lezioniBox = (r.lezioni_note && memoryCount > 0)
-    ? '<div class="analysis-card full-width" style="border-color:rgba(255,215,0,0.2);background:rgba(255,215,0,0.03)"><div class="card-heading" style="color:var(--gold)">🧠 Come le Lezioni Passate Hanno Influenzato Questo Pronostico</div><div class="analysis-content">' + escapeHtml(r.lezioni_note) + '</div></div>'
+    ? '<div class="analysis-card full-width" style="border-color:rgba(155,89,182,0.25);background:rgba(155,89,182,0.04)"><div class="card-heading" style="color:#9b59b6">🧠 Come le Lezioni Passate Hanno Influenzato Questo Pronostico</div><div class="analysis-content">' + escapeHtml(r.lezioni_note) + '</div></div>'
+    : '';
+
+  const noteMancantiBox = r.note_mancanti
+    ? '<div class="analysis-card full-width" style="border-color:rgba(255,107,53,0.25);background:rgba(255,107,53,0.04)"><div class="card-heading" style="color:var(--accent2)">⚠️ Dati Non Trovati</div><div class="analysis-content">' + escapeHtml(r.note_mancanti) + '</div></div>'
     : '';
 
   let mercatiHtml = '';
@@ -4612,6 +4697,7 @@ function renderResult(r, team1, team2, competition, webText, showSave, mercati, 
     + '<div class="analysis-card"><div class="card-heading">♟️ Analisi Tattica</div><div class="analysis-content">' + escapeHtml(r.analisi_tattica) + '</div></div>'
     + '<div class="analysis-card full-width"><div class="card-heading">🔑 Fattori Chiave</div><div class="analysis-content">' + escapeHtml(r.fattori_chiave) + '</div></div>'
     + (r.consiglio_aggiuntivo ? '<div class="analysis-card full-width"><div class="card-heading">💡 Consiglio Alternativo</div><div class="analysis-content">' + escapeHtml(r.consiglio_aggiuntivo) + '</div></div>' : '')
+    + noteMancantiBox
     + lezioniBox
     + webPanel
     + '</div>'
@@ -4706,7 +4792,7 @@ async function verificaRisultato(id) {
     // Render panel
     const headerClass = v.accuratezza === 'ESATTO' ? 'corretto' : v.accuratezza === 'SBAGLIATO' ? 'sbagliato' : 'parziale';
     const esitoIcon = v.esito_scommessa === 'VINTO' ? '✅' : v.esito_scommessa === 'PERSO' ? '❌' : v.esito_scommessa === 'PAREGGIO' ? '➖' : '❓';
-    const esitoColor = v.esito_scommessa === 'VINTO' ? 'var(--accent)' : v.esito_scommessa === 'PERSO' ? 'var(--danger)' : 'var(--gold)';
+    const esitoColor = v.esito_scommessa === 'VINTO' ? 'var(--accent)' : v.esito_scommessa === 'PERSO' ? 'var(--danger)' : 'var(--accent3)';
 
     panel.innerHTML = '<div class="verifica-header ' + headerClass + '">'
       + '<span class="verifica-esito" style="color:' + esitoColor + '">' + esitoIcon + ' ' + escapeHtml(v.esito_scommessa) + ' — ' + escapeHtml(v.accuratezza) + '</span>'
@@ -4809,8 +4895,8 @@ function setGStep(n, state) {
   }
 }
 
-function riskColor(r) { return r==='BASSO'?'var(--accent)':r==='MEDIO'?'var(--gold)':'var(--danger)'; }
-function riskBg(r)    { return r==='BASSO'?'rgba(0,229,160,0.1)':r==='MEDIO'?'rgba(255,215,0,0.1)':'rgba(255,71,87,0.1)'; }
+function riskColor(r) { return r==='BASSO'?'var(--accent)':r==='MEDIO'?'var(--accent2)':'var(--danger)'; }
+function riskBg(r)    { return r==='BASSO'?'rgba(0,229,160,0.1)':r==='MEDIO'?'rgba(255,107,53,0.1)':'rgba(255,71,87,0.1)'; }
 
 async function callProxy(messages, useWebSearch, maxTokens) {
   var body = { model: getModel(), max_tokens: maxTokens || 2000, messages: messages };
@@ -4938,7 +5024,7 @@ async function avviaGiocataConsigliata() {
     if (isRate) {
       errDiv.style.display = 'block';
       errDiv.innerHTML = '⏳ <strong>Limite velocità raggiunto</strong> — aspetta 1-2 minuti e riprova.<br>'
-        + 'Suggerimento: seleziona meno sport o usa Sonnet nel Menu ⚙️.';
+        + 'Suggerimento: seleziona meno sport o passa a Haiku nel Menu ⚙️ — è il modello con i limiti di frequenza più larghi sul piano attuale.';
     } else if (isTimeout) {
       errDiv.style.display = 'block';
       errDiv.innerHTML = '⏱ <strong>Timeout server</strong> — richiesta troppo lenta per il proxy Netlify.<br>'

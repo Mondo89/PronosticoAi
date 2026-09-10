@@ -106,6 +106,7 @@ description: Genera e verifica pronostici sportivi in locale usando le capacità
   },
   "note_mancanti": null,
   "lezioni_applicate": 0,
+  "lezioni_note": "spiega quali lezioni hai usato e come hanno corretto il ragionamento — null se non c'erano lezioni da applicare (nessun pronostico verificato pertinente)",
   "status": "in_attesa",
   "verifica": null
 }
@@ -141,6 +142,11 @@ Prima di ogni nuova analisi:
 3. Prendi al massimo le 8 lezioni con priorità più alta
 4. Usale per correggere bias sistematici nel ragionamento della nuova analisi — sono contesto per
    il giudizio, non regole rigide da applicare meccanicamente
+5. Traccia il risultato in `lezioni_applicate` (quante ne hai usate) e `lezioni_note` (quali e come
+   hanno corretto il ragionamento) — senza questo campo non c'è modo, guardando il file salvato, di
+   sapere se e come la memoria ha influenzato il pronostico. Stesso principio di `lezioni_note` nel
+   Pronostick reale (`index.html`, sezione "🧠 Come le Lezioni Passate Hanno Influenzato Questo
+   Pronostico")
 
 ## Regole ferree
 
