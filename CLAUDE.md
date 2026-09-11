@@ -81,6 +81,7 @@ Se una patch approvata è marcata `AMBITO: da portare nel template`, chiedi conf
 |------|----------------|
 | `pronostick_stato.md` | Ci sono task completati, aperti o spostati, decisioni prese, alternative scartate questa sessione? |
 | `pronostick_stato.md` — tabella "Stato Attuale" | **Aggiornare SEMPRE, indipendentemente dalla riga sopra:** ultimo aggiornamento, ultima sessione e focus cambiano quasi ad ogni sessione anche quando nessuna regola cambia. |
+| `pronostick_stato.md` — compressione registri | **Controllare SEMPRE, indipendentemente dalle righe sopra:** `Log Sessioni`/`Task Completate`/`Decisioni Prese` superano le 6 voci più recenti ciascuno? Se sì, comprimere (mai cancellare) la più vecchia in una riga di sintesi nella sottosezione corrispondente di Archivio Log — criterio completo nell'header di `pronostick_stato.md`. |
 | `pronostick_sicurezza.md` | Sono cambiate invarianti di sicurezza, o è emersa una nuova funzionalità che tocca secret/dati utente? |
 | `CLAUDE.md` | Ci sono nuove regole, principi prodotto confermati, task aggiornati o idee scartate? |
 
