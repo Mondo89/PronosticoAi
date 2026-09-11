@@ -2558,6 +2558,23 @@ function getWebSearchTool() {
   return { type, name: 'web_search' };
 }
 
+// --- TIMEOUT FETCH VERSO IL PROXY NETLIFY -------------------------------------
+// netlify.toml → [functions."proxy"] timeout = 26s: senza AbortSignal, se la piattaforma
+// interrompe la function prima di una risposta, il client resta appeso indefinitamente.
+const PROXY_TIMEOUT_MS = 28000;
+function proxyAbortSignal() {
+  return (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function')
+    ? AbortSignal.timeout(PROXY_TIMEOUT_MS)
+    : undefined;
+}
+// Il timeout lato client NON annulla la chiamata Anthropic già partita lato server (fatturata comunque).
+function normalizeProxyError(err) {
+  if (err && (err.name === 'TimeoutError' || err.name === 'AbortError')) {
+    return new Error('Timeout proxy — la richiesta ha impiegato troppo. Riprova tra qualche secondo.');
+  }
+  return err;
+}
+
 function updateApiKeyUI() {
   const key = getApiKey();
   const card = document.getElementById('apikeyCard');
@@ -2759,7 +2776,8 @@ async function testApiKey() {
         model: 'claude-haiku-4-5-20251001',
         max_tokens: 10,
         messages: [{ role: 'user', content: 'Di solo: OK' }]
-      })
+      }),
+      signal: proxyAbortSignal()
     });
     const data = await res.json();
 
@@ -2784,6 +2802,7 @@ async function testApiKey() {
       }
     }
   } catch(err) {
+    err = normalizeProxyError(err);
     statusEl.style.background = 'rgba(255,71,87,0.1)';
     statusEl.style.color = 'var(--danger)';
     statusEl.textContent = '❌ Errore connessione: ' + err.message;
@@ -2914,7 +2933,7 @@ async function fetchWebData(team1, team2, competition, sport, matchDate) {
     const userMsg = 'Oggi è ' + new Date().toLocaleDateString('it-IT') + '. Cerca informazioni aggiornate su questa partita di ' + sport + ': ' + team1 + ' vs ' + team2 + (competition ? ' - ' + competition : '') + (matchDate ? ' del ' + matchDate : '') + '.\nCerca: forma recente ultime 5 partite, infortuni/squalifiche, quote bookmaker 1X2 e Over/Under, notizie rilevanti.\nRiassumi in italiano in modo strutturato.';
     const tools = [getWebSearchTool()];
     const messages = [{role:"user",content:userMsg}];
-    const res = await fetch("/api/proxy",{method:"POST",headers:{"Content-Type":"application/json","x-api-key":getApiKey(),"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model:getModel(),max_tokens:1200,tools,messages})});
+    const res = await fetch("/api/proxy",{method:"POST",headers:{"Content-Type":"application/json","x-api-key":getApiKey(),"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model:getModel(),max_tokens:1200,tools,messages}),signal:proxyAbortSignal()});
     const data = await res.json();
     if (!res.ok) return {text:''};
     let finalText = '';
@@ -2985,8 +3004,11 @@ function buildPrompt(team1, team2, competition, matchDate, context, webText, mer
 
 
 async function callAI(prompt, maxTokens=1500) {
-  const res = await fetch("/api/proxy",{method:"POST",headers:{"Content-Type":"application/json","x-api-key":getApiKey(),"anthropic-version":"2023-06-01"},body:JSON.stringify({model:getModel(),max_tokens:maxTokens,messages:[{role:"user",content:prompt}]})});
-  const rawTxt = await res.text();
+  let res, rawTxt;
+  try {
+    res = await fetch("/api/proxy",{method:"POST",headers:{"Content-Type":"application/json","x-api-key":getApiKey(),"anthropic-version":"2023-06-01"},body:JSON.stringify({model:getModel(),max_tokens:maxTokens,messages:[{role:"user",content:prompt}]}),signal:proxyAbortSignal()});
+    rawTxt = await res.text();
+  } catch(err) { throw normalizeProxyError(err); }
   if (rawTxt.trim().startsWith('<')) throw new Error('Timeout proxy — riprova tra qualche secondo.');
   const data = JSON.parse(rawTxt);
   if (!res.ok) throw new Error(data.error?.message||'Errore API');
@@ -3338,7 +3360,8 @@ async function analizzaCombinata() {
     const res = await fetch('/api/proxy', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-api-key': getApiKey() },
-      body: JSON.stringify({ model: getModel(), max_tokens: 800, messages: [{ role: 'user', content: prompt }] })
+      body: JSON.stringify({ model: getModel(), max_tokens: 800, messages: [{ role: 'user', content: prompt }] }),
+      signal: proxyAbortSignal()
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error?.message || 'Errore');
@@ -3347,6 +3370,7 @@ async function analizzaCombinata() {
     const r = JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}')+1));
     renderCombinataResult(r, partite);
   } catch(err) {
+    err = normalizeProxyError(err);
     showToast('❌ Errore analisi combinata: ' + err.message, 'error');
   }
 
@@ -3499,7 +3523,8 @@ async function cercaPartite() {
     const res = await fetch('/api/proxy', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-api-key': getApiKey() },
-      body: JSON.stringify({ model: getModel(), max_tokens: 2000, tools, messages })
+      body: JSON.stringify({ model: getModel(), max_tokens: 2000, tools, messages }),
+      signal: proxyAbortSignal()
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error?.message || 'Errore');
@@ -3533,6 +3558,7 @@ async function cercaPartite() {
     status.textContent = '✅ Trovate ' + (parsed.partite||[]).length + ' partite, ' + added + ' nuove aggiunte.' + fonti;
     showToast('✅ ' + added + ' partite aggiunte al calendario', 'success');
   } catch(err) {
+    err = normalizeProxyError(err);
     if (!handleApiError(err, status)) {
       status.textContent = '❌ Errore: ' + err.message;
       showToast('❌ Errore ricerca: ' + err.message, 'error');
@@ -4729,7 +4755,8 @@ async function verificaRisultato(id) {
     }];
     const res = await fetch("/api/proxy", {
       method: "POST", headers: { "Content-Type": "application/json", "x-api-key": getApiKey() },
-      body: JSON.stringify({ model: getModel(), max_tokens: 1000, tools, messages })
+      body: JSON.stringify({ model: getModel(), max_tokens: 1000, tools, messages }),
+      signal: proxyAbortSignal()
     });
     const data = await res.json();
     if (res.ok) {
@@ -4765,7 +4792,8 @@ async function verificaRisultato(id) {
   try {
     const res = await fetch("/api/proxy", {
       method: "POST", headers: { "Content-Type": "application/json", "x-api-key": getApiKey() },
-      body: JSON.stringify({ model: getModel(), max_tokens: 800, messages: [{ role: "user", content: evalPrompt }] })
+      body: JSON.stringify({ model: getModel(), max_tokens: 800, messages: [{ role: "user", content: evalPrompt }] }),
+      signal: proxyAbortSignal()
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error?.message || 'Errore');
@@ -4818,6 +4846,7 @@ async function verificaRisultato(id) {
     if (reopenedArrow) reopenedArrow.textContent = '▼';
 
   } catch(err) {
+    err = normalizeProxyError(err);
     if (!handleApiError(err, null)) {
       if (panel) panel.innerHTML = '<div style="padding:14px;color:var(--danger);font-size:0.85rem">❌ Errore verifica: ' + escapeHtml(err.message) + '</div>';
       if (panel) panel.classList.add('visible');
@@ -4901,12 +4930,16 @@ function riskBg(r)    { return r==='BASSO'?'rgba(0,229,160,0.1)':r==='MEDIO'?'rg
 async function callProxy(messages, useWebSearch, maxTokens) {
   var body = { model: getModel(), max_tokens: maxTokens || 2000, messages: messages };
   if (useWebSearch) body.tools = [getWebSearchTool()];
-  var r = await fetch('/api/proxy', {
-    method:'POST',
-    headers:{'Content-Type':'application/json','x-api-key':getApiKey()},
-    body: JSON.stringify(body)
-  });
-  var rawText = await r.text();
+  var r, rawText;
+  try {
+    r = await fetch('/api/proxy', {
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':getApiKey()},
+      body: JSON.stringify(body),
+      signal: proxyAbortSignal()
+    });
+    rawText = await r.text();
+  } catch(err) { throw normalizeProxyError(err); }
   if (rawText.trim().startsWith('<') || rawText.toLowerCase().includes('<html')) {
     throw new Error('Timeout del proxy Netlify — la richiesta ha impiegato troppo. Riprova tra qualche secondo o riduci gli sport selezionati.');
   }
