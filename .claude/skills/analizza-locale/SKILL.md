@@ -45,7 +45,10 @@ description: Genera e verifica pronostici sportivi in locale usando le capacità
 4. Legge le lezioni apprese esistenti (vedi sezione "Lezioni apprese" sotto) e le applica al
    ragionamento
 5. Prepara l'output secondo lo schema sotto — stesso rigore del prompt reale: valori realistici,
-   mai placeholder. `value_bet` va calcolato solo se c'è una quota (reale o stimata) da confrontare
+   mai placeholder. `value_bet` va calcolato solo se c'è una quota (reale o stimata) da confrontare.
+   Se trovi una quota bookmaker reale, dalle più peso della tua stima interna nel giudicare
+   probabilità e confidenza (aggrega le puntate di migliaia di scommettitori, è strutturalmente
+   più affidabile di una singola stima), non solo nel calcolo value bet
 6. Salva in `Pronostick.Code/pronostici/<id>.json` (vedi ID sotto) — mai sovrascrivere un file
    esistente, mai un dato inventato per riempire un campo mancante: usa `note_mancanti` invece di
    fabbricare un valore plausibile

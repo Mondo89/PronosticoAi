@@ -1379,7 +1379,7 @@ body { padding-bottom: calc(70px + env(safe-area-inset-bottom)); } /* space for 
   <div class="stats-row2">
     <div class="stats-card">
       <div class="stats-card-title">📈 Andamento ROI</div>
-      <div class="roi-chart-wrap">
+      <div class="roi-chart-wrap" id="roiChartWrap">
         <canvas id="roiChart"></canvas>
       </div>
       <div class="roi-footer" id="roiFooter"></div>
@@ -1560,7 +1560,7 @@ body { padding-bottom: calc(70px + env(safe-area-inset-bottom)); } /* space for 
         Un Value Bet è quando la quota del bookmaker vale <strong>più</strong> di quanto la probabilità reale suggerirebbe.<br><br>
         <strong>Esempio:</strong> L'AI stima 60% di probabilità per una vittoria. Il bookmaker quota 2.00 (che implica 50%). Il calcolo: 0.60 × 2.00 = 1.20 → maggiore di 1.05 = VALUE BET ✅ (serve un margine oltre il pareggio matematico, non basta superare 1)<br><br>
         Nel lungo periodo, scommettere solo sui Value Bet è l'unica strategia matematicamente profittevole.
-        <span class="highlight">💡 Quando vedi il badge ⚡ VALUE BET dorato, quella scommessa vale matematicamente la pena.</span>
+        <span class="highlight">💡 Quando vedi il badge ⚡ VALUE BET dorato, quella scommessa vale matematicamente la pena — <strong>ma solo se il calcolo usa una quota bookmaker reale.</strong> Una quota reale può arrivare da tre fonti: l'hai inserita a mano, l'hai cercata con "Cerca Quote", oppure l'AI l'ha trovata da sola nella ricerca web (se attiva). Se nessuna di queste tre è disponibile, il badge usa la quota stimata dall'AI al posto di quella del bookmaker: in quel caso confronta la stima con se stessa, non con un vero squilibrio di mercato — un'indicazione, non una certezza matematica.</span>
       </div>
     </div>
     <div class="guida-card">
@@ -1568,7 +1568,7 @@ body { padding-bottom: calc(70px + env(safe-area-inset-bottom)); } /* space for 
       <div class="guida-card-text">
         La sezione "Come Giocarla" è la guida pratica passo per passo per mettere la scommessa. L'AI ti dice esattamente cosa cercare sul bookmaker, quale quota minima accettare e quanto mettere.<br><br>
         <strong>Quota da cercare:</strong> non accettare quote inferiori a quella indicata — se il bookmaker paga meno, il value non c'è più.<br><br>
-        <strong>Importo consigliato:</strong> mai superare il 5% del tuo budget totale per le scommesse su una singola giocata.
+        <strong>Quanto mettere:</strong> mai superare il 5% del tuo budget totale per le scommesse su una singola giocata.
       </div>
     </div>
   </div>
@@ -1622,7 +1622,8 @@ body { padding-bottom: calc(70px + env(safe-area-inset-bottom)); } /* space for 
     <div class="guida-card">
       <div class="guida-card-title">📅 Calendario Partite</div>
       <div class="guida-card-text">
-        Nella tab 📅 Calendario cerchi le partite della settimana per sport/lega e le salvi in una lista personale (~$0.03 per ricerca). Da lì puoi analizzarle con un click (⚡) quando vuoi, senza dover reinserire manualmente squadre e data ogni volta.
+        Nella tab 📅 Calendario cerchi le partite della settimana per sport/lega e le salvi in una lista personale (~$0.03 per ricerca). Da lì puoi analizzarle con un click (⚡) quando vuoi, senza dover reinserire manualmente squadre e data ogni volta.<br><br>
+        <span class="highlight">💡 In alternativa, la sezione "📋 Incolla o carica risultato ricerca" accetta anche il risultato di una ricerca fatta gratis con Claude Code (skill <code>cerca-calendario</code>) — stesso formato, zero costo API.</span>
       </div>
     </div>
     <div class="guida-card">
@@ -1665,7 +1666,7 @@ body { padding-bottom: calc(70px + env(safe-area-inset-bottom)); } /* space for 
         </div>
         <div class="faq-item" onclick="toggleFaq(this)">
           <div class="faq-q">Lo storico è sicuro? Non lo vede nessuno? <span class="faq-arrow">▼</span></div>
-          <div class="faq-a">Lo storico è salvato sul tuo account Firebase (Google) personale. Solo tu hai accesso ai tuoi dati. La API key di Anthropic è salvata solo nel browser locale e non viene mai caricata online.</div>
+          <div class="faq-a">Lo storico è salvato in locale nel browser (localStorage) — resta sul tuo dispositivo. Se accedi con Google, viene anche sincronizzato sul tuo account Firebase personale per averlo su più dispositivi: solo tu hai accesso ai tuoi dati. La API key di Anthropic è salvata solo nel browser locale e non viene mai caricata online.</div>
         </div>
         <div class="faq-item" onclick="toggleFaq(this)">
           <div class="faq-q">Quale modello AI devo usare? <span class="faq-arrow">▼</span></div>
@@ -2999,7 +3000,7 @@ function buildPrompt(team1, team2, competition, matchDate, context, webText, mer
     return '    "mercato_' + key + '": { "consiglio":"es. Over 2.5", "probabilita":numero 0-100, "quota_stimata":"numero", "quota_bookmaker":"numero se trovata nel web search altrimenti null", "value_bet":true o false, "note":"breve motivazione" }';
   }).join(',\n');
 
-  return 'Sei un esperto analista di scommesse sportive con 20 anni di esperienza. La data di oggi è ' + new Date().toLocaleDateString('it-IT') + '. Analizza questa partita usando TUTTI i dati disponibili.\n\nSPORT: ' + selectedSport + '\nPARTITA: ' + team1 + ' vs ' + team2 + (competition ? '\nCOMPETIZIONE: ' + competition : '') + (matchDate ? '\nDATA PARTITA: ' + matchDate : '') + (context ? '\nCONTESTO: ' + context : '') + (quoteBookmaker ? '\n\nQUOTE BOOKMAKER REALI (fornite dall\'utente):\n' + quoteBookmaker + '\nUSA QUESTE QUOTE per calcolare il Value Bet reale. Consiglia SOLO mercati/soglie presenti nelle quote qui sopra.' : '') + mercatiSection + buildFileContext() + memorySection + webSection + '\n\nIMPORTANTE: Rispondi SEMPRE con JSON valido, anche se non hai dati certi — non rifiutare mai di rispondere. Se non hai trovato dati aggiornati su un aspetto rilevante (es. formazioni, infortuni recenti, quote reali), puoi comunque generare il pronostico usando le tue conoscenze generali sulle squadre, ma DICHIARA cosa manca nel campo note_mancanti invece di presentare una stima come se fosse un dato certo.\n\nISTRUZIONI VALUE BET:\n- Per ogni mercato, se hai trovato quote reali dei bookmaker nei dati web, confrontale con la probabilità stimata\n- Una scommessa è VALUE BET se: (probabilità_stimata / 100) × quota_bookmaker > 1.05\n- Se non hai quote reali, usa quota_stimata per il calcolo\n\nISTRUZIONI COME_GIOCARLA:\n- Spiega in modo semplicissimo, come se parli a qualcuno che non ha mai scommesso\n- Indica: dove andare (bookmaker), cosa cercare, cosa cliccare, quanto mettere (max 5% budget)\n- Usa un linguaggio diretto, concreto, zero gergo tecnico\n\nRispondi SOLO con JSON valido, nessun testo prima o dopo:\n{\n  "pronostico_principale":"es. 1 o X o 2 o Over 2.5 o GG",\n  "descrizione_pronostico":"breve descrizione",\n  "quota_stimata":"numero es. 1.85",\n  "confidenza":numero 0-100,\n  "probabilita_1":numero,\n  "probabilita_x":numero,\n  "probabilita_2":numero,\n  "analisi_forma":"2-3 frasi",\n  "analisi_tattica":"2-3 frasi",\n  "fattori_chiave":"2-3 fattori",\n  "rischio":"BASSO o MEDIO o ALTO",\n  "risultato_esatto_ipotetico":"es. 2-1",\n  "consiglio_aggiuntivo":"alternativa o nota",\n  "dati_live_usati":true o false,\n  "lezioni_applicate": 0,\n  "lezioni_note": null,\n  "note_mancanti":"cosa non hai trovato/verificato, es. formazioni ufficiali non ancora uscite — oppure null se avevi tutto",\n  "value_bet_principale":true o false,\n  "value_bet_score":"numero es. 1.24 oppure null",\n  "mercati": {\n' + mercatiSchema + '\n  },\n  "come_giocarla": {\n    "passo1":"es. Apri Snai, Bet365 o qualsiasi bookmaker",\n    "passo2":"es. Cerca la partita",\n    "passo3":"es. Seleziona il pronostico consigliato",\n    "passo4":"es. Aggiungi eventuali mercati extra",\n    "quota_da_cercare":"es. cerca quota minima 1.20",\n    "importo_consigliato":"es. Max 5% del budget",\n    "avvertenza":"Nessun pronostico è garantito",\n    "vale_la_pena":true o false\n  },\n  "mercati_consigliati": [\n    {\n      "mercato": "es. Over 2.5",\n      "motivo": "motivazione specifica per questa partita",\n      "priorita": "ALTA o MEDIA o BASSA",\n      "quota_indicativa": "numero es. 1.52"\n    }\n  ]\n}';
+  return 'Sei un esperto analista di scommesse sportive con 20 anni di esperienza. La data di oggi è ' + new Date().toLocaleDateString('it-IT') + '. Analizza questa partita usando TUTTI i dati disponibili.\n\nSPORT: ' + selectedSport + '\nPARTITA: ' + team1 + ' vs ' + team2 + (competition ? '\nCOMPETIZIONE: ' + competition : '') + (matchDate ? '\nDATA PARTITA: ' + matchDate : '') + (context ? '\nCONTESTO: ' + context : '') + (quoteBookmaker ? '\n\nQUOTE BOOKMAKER REALI (fornite dall\'utente):\n' + quoteBookmaker + '\nUSA QUESTE QUOTE per calcolare il Value Bet reale. Consiglia SOLO mercati/soglie presenti nelle quote qui sopra.' : '') + mercatiSection + buildFileContext() + memorySection + webSection + '\n\nIMPORTANTE: Rispondi SEMPRE con JSON valido, anche se non hai dati certi — non rifiutare mai di rispondere. Se non hai trovato dati aggiornati su un aspetto rilevante (es. formazioni, infortuni recenti, quote reali), puoi comunque generare il pronostico usando le tue conoscenze generali sulle squadre, ma DICHIARA cosa manca nel campo note_mancanti invece di presentare una stima come se fosse un dato certo.\n\nISTRUZIONI VALUE BET:\n- Per ogni mercato, se hai trovato quote reali dei bookmaker nei dati web, confrontale con la probabilità stimata\n- Una scommessa è VALUE BET se: (probabilità_stimata / 100) × quota_bookmaker > 1.05\n- Se non hai quote reali, usa quota_stimata per il calcolo\n- Una quota bookmaker reale aggrega le puntate di migliaia di scommettitori ed è strutturalmente più affidabile di una singola stima: se la trovi, dalle più peso della tua stima interna nel giudicare probabilità e confidenza, non solo nel calcolo Value Bet\n\nISTRUZIONI COME_GIOCARLA:\n- Spiega in modo semplicissimo, come se parli a qualcuno che non ha mai scommesso\n- Indica: dove andare (bookmaker), cosa cercare, cosa cliccare, quanto mettere (max 5% budget)\n- Usa un linguaggio diretto, concreto, zero gergo tecnico\n\nRispondi SOLO con JSON valido, nessun testo prima o dopo:\n{\n  "pronostico_principale":"es. 1 o X o 2 o Over 2.5 o GG",\n  "descrizione_pronostico":"breve descrizione",\n  "quota_stimata":"numero es. 1.85",\n  "confidenza":numero 0-100,\n  "probabilita_1":numero,\n  "probabilita_x":numero,\n  "probabilita_2":numero,\n  "analisi_forma":"2-3 frasi",\n  "analisi_tattica":"2-3 frasi",\n  "fattori_chiave":"2-3 fattori",\n  "rischio":"BASSO o MEDIO o ALTO",\n  "risultato_esatto_ipotetico":"es. 2-1",\n  "consiglio_aggiuntivo":"alternativa o nota",\n  "dati_live_usati":true o false,\n  "lezioni_applicate": 0,\n  "lezioni_note": null,\n  "note_mancanti":"cosa non hai trovato/verificato, es. formazioni ufficiali non ancora uscite — oppure null se avevi tutto",\n  "value_bet_principale":true o false,\n  "value_bet_score":"numero es. 1.24 oppure null",\n  "mercati": {\n' + mercatiSchema + '\n  },\n  "come_giocarla": {\n    "passo1":"es. Apri Snai, Bet365 o qualsiasi bookmaker",\n    "passo2":"es. Cerca la partita",\n    "passo3":"es. Seleziona il pronostico consigliato",\n    "passo4":"es. Aggiungi eventuali mercati extra",\n    "quota_da_cercare":"es. cerca quota minima 1.20",\n    "importo_consigliato":"es. Max 5% del budget",\n    "avvertenza":"Nessun pronostico è garantito",\n    "vale_la_pena":true o false\n  },\n  "mercati_consigliati": [\n    {\n      "mercato": "es. Over 2.5",\n      "motivo": "motivazione specifica per questa partita",\n      "priorita": "ALTA o MEDIA o BASSA",\n      "quota_indicativa": "numero es. 1.52"\n    }\n  ]\n}';
 }
 
 
@@ -3131,7 +3132,7 @@ function saveCurrentPronostico() {
     importo_giocato: getImportoGiocata(),
     quota_reale: null,
     bookmaker: '',
-    status: 'attesa',
+    status: 'attesa', // deroga naming: Pronostick.Code usa 'in_attesa' per lo stesso stato — dato già persistito in localStorage su produzione, non rinominare senza migrazione
     ricalcoli: []
   };
   history.unshift(entry);
@@ -3414,7 +3415,7 @@ function renderCombinataResult(r, partite) {
     + '</div>'
     + '</div>'
     + '<div style="background:rgba(255,215,0,0.06);border:1px solid rgba(255,215,0,0.2);border-radius:8px;padding:12px;margin-bottom:14px;">'
-    + '<div style="font-size:0.62rem;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);margin-bottom:6px;">💰 Importo consigliato</div>'
+    + '<div style="font-size:0.62rem;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);margin-bottom:6px;">💰 Quanto mettere</div>'
     + '<div style="font-size:0.85rem;color:#c5cad8;">' + escapeHtml(r.importo_consigliato) + '</div>'
     + '</div>'
     + '<div style="font-size:0.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">Partite in combinata:</div>'
@@ -3895,9 +3896,11 @@ let roiChartInstance = null;
 
 function renderStats() {
   const history = loadHistory();
-  const verified = history.filter(function(e) { return e.status === 'vinto' || e.status === 'perso'; });
+  // Il pareggio conta come puntata persa ai fini di Statistiche/ROI (1X2 standard: se il pronostico
+  // non era sul pareggio, la puntata è persa). L'app non modella scommesse void/push separatamente.
+  const verified = history.filter(function(e) { return e.status === 'vinto' || e.status === 'perso' || e.status === 'pareggio'; });
   const vinti = history.filter(function(e) { return e.status === 'vinto'; }).length;
-  const persi = history.filter(function(e) { return e.status === 'perso'; }).length;
+  const persi = history.filter(function(e) { return e.status === 'perso' || e.status === 'pareggio'; }).length;
   const totale = history.length;
   const winRate = verified.length ? Math.round(vinti / verified.length * 100) : 0;
 
@@ -3921,8 +3924,8 @@ function renderStats() {
 
   document.getElementById('statsKpi').innerHTML =
     '<div class="kpi-card"><div class="kpi-label">Totale</div><div class="kpi-val" style="color:var(--accent3)">' + totale + '</div><div class="kpi-sub">pronostici salvati</div></div>' +
-    '<div class="kpi-card"><div class="kpi-label">Vinti</div><div class="kpi-val" style="color:var(--accent)">' + vinti + '</div><div class="kpi-sub">' + winRate + '% win rate</div></div>' +
-    '<div class="kpi-card"><div class="kpi-label">Persi</div><div class="kpi-val" style="color:var(--danger)">' + persi + '</div><div class="kpi-sub">' + loseRate + '% lose rate</div></div>' +
+    '<div class="kpi-card"><div class="kpi-label">Vinti</div><div class="kpi-val" style="color:var(--accent)">' + vinti + '</div><div class="kpi-sub">' + winRate + '% win rate (su vinti+persi+pareggi)</div></div>' +
+    '<div class="kpi-card"><div class="kpi-label">Persi</div><div class="kpi-val" style="color:var(--danger)">' + persi + '</div><div class="kpi-sub">' + loseRate + '% lose rate (incl. pareggi)</div></div>' +
     '<div class="kpi-card"><div class="kpi-label">ROI Reale</div><div class="kpi-val" style="color:' + roiColor + '">' + (roi !== null ? roi + '%' : 'N/D') + '</div><div class="kpi-sub">' + (totalInvestito > 0 ? 'su €' + totalInvestito.toFixed(0) + ' giocati' : 'inserisci importi') + '</div></div>';
 
   renderRoiChart(history);
@@ -3932,7 +3935,7 @@ function renderStats() {
     if (!sportMap[e.sport]) sportMap[e.sport] = { v:0, p:0, t:0 };
     sportMap[e.sport].t++;
     if (e.status === 'vinto') sportMap[e.sport].v++;
-    if (e.status === 'perso') sportMap[e.sport].p++;
+    if (e.status === 'perso' || e.status === 'pareggio') sportMap[e.sport].p++;
   });
   const colors = ['var(--accent)', 'var(--accent3)', 'var(--gold)', 'var(--accent2)', '#9b59b6'];
   let sportHtml = '';
@@ -3958,15 +3961,20 @@ function renderStats() {
 }
 
 function renderRoiChart(history) {
+  // Il canvas va ricreato ad ogni chiamata da un contenitore stabile (#roiChartWrap): i rami sotto
+  // sostituiscono il contenuto con un messaggio, distruggendo il <canvas> statico dell'HTML — senza
+  // ricrearlo qui, una volta perso resterebbe assente fino al reload della pagina.
+  const wrap = document.getElementById('roiChartWrap');
+  if (!wrap) return;
+  wrap.innerHTML = '<canvas id="roiChart"></canvas>';
   const canvas = document.getElementById('roiChart');
-  if (!canvas) return;
   if (typeof Chart === 'undefined') {
     canvas.parentElement.innerHTML = '<div style="color:var(--muted);font-size:0.82rem;text-align:center;padding:30px 0">⚠️ Libreria grafici non disponibile (controlla la connessione) — le altre statistiche restano visibili sopra.</div>';
     return;
   }
   if (roiChartInstance) { roiChartInstance.destroy(); roiChartInstance = null; }
   const entries = history
-    .filter(function(e) { return (e.status === 'vinto' || e.status === 'perso') && parseFloat(e.importo_giocato) > 0; })
+    .filter(function(e) { return (e.status === 'vinto' || e.status === 'perso' || e.status === 'pareggio') && parseFloat(e.importo_giocato) > 0; })
     .sort(function(a,b) { return new Date(a.savedAt) - new Date(b.savedAt); });
   if (entries.length < 2) {
     canvas.parentElement.innerHTML = '<div style="color:var(--muted);font-size:0.82rem;text-align:center;padding:30px 0">Inserisci importi nei pronostici e verifica i risultati per vedere il grafico</div>';
@@ -3985,6 +3993,10 @@ function renderRoiChart(history) {
     labels.push(e.team1.slice(0,3) + '-' + e.team2.slice(0,3));
     data.push(parseFloat(cumulative.toFixed(2)));
   });
+  if (data.length < 2) {
+    canvas.parentElement.innerHTML = '<div style="color:var(--muted);font-size:0.82rem;text-align:center;padding:30px 0">Dati insufficienti per il grafico (tutte le vincite hanno quota reale mancante)</div>';
+    return;
+  }
   const color = cumulative >= 0 ? '#00e5a0' : '#ff4757';
   roiChartInstance = new Chart(canvas, {
     type: 'line',
@@ -4003,12 +4015,13 @@ function renderBiasPanel(history) {
     document.getElementById('biasPanel').innerHTML = '<div style="color:var(--muted);font-size:0.82rem">Nessuna verifica completata ancora.</div>';
     return;
   }
-  const errors = verified.filter(function(n) { return n.verifica.esito_scommessa === 'PERSO'; });
+  // Il pareggio conta come errore qui per coerenza con la stessa scelta in Statistiche/ROI (renderStats())
+  const errors = verified.filter(function(n) { return n.verifica.esito_scommessa === 'PERSO' || n.verifica.esito_scommessa === 'PAREGGIO'; });
   const wins = verified.filter(function(n) { return n.verifica.esito_scommessa === 'VINTO'; });
   let html = '';
   if (errors.length > 0) {
     html += '<div class="bias-item"><div class="bias-dot bad"></div><div class="bias-text"><strong>Errori (' + errors.length + '):</strong> ' + escapeHtml(errors[0].verifica.nota_apprendimento) + '</div></div>';
-    if (errors.length > 1) html += '<div class="bias-item"><div class="bias-dot warn"></div><div class="bias-text"><strong>Pattern:</strong> ' + escapeHtml(errors[1].verifica.nota_apprendimento) + '</div></div>';
+    if (errors.length > 1) html += '<div class="bias-item"><div class="bias-dot warn"></div><div class="bias-text"><strong>Altro errore:</strong> ' + escapeHtml(errors[1].verifica.nota_apprendimento) + '</div></div>';
   }
   if (wins.length > 0) html += '<div class="bias-item"><div class="bias-dot ok"></div><div class="bias-text"><strong>Punti di forza (' + wins.length + '):</strong> ' + escapeHtml(wins[0].verifica.nota_apprendimento) + '</div></div>';
   if (!html) html = '<div style="color:var(--muted);font-size:0.82rem">Dati insufficienti.</div>';
@@ -4530,8 +4543,8 @@ function toggleDetail(id) {
 function buildFullDetailHTML(e) {
   const rc = e.rischio==='BASSO'?'#00e5a0':e.rischio==='MEDIO'?'#ff6b35':'#ff4757';
   const liveBadge = e.dati_live
-    ? '<span style="background:rgba(0,229,160,0.12);border:1px solid rgba(0,229,160,0.3);border-radius:20px;padding:2px 9px;font-size:0.68rem;font-weight:600;color:var(--accent);">🌐 LIVE</span>'
-    : '<span style="background:rgba(255,107,53,0.1);border:1px solid rgba(255,107,53,0.2);border-radius:20px;padding:2px 9px;font-size:0.68rem;font-weight:600;color:var(--accent2);">📚 STORICO</span>';
+    ? '<span style="background:rgba(0,229,160,0.12);border:1px solid rgba(0,229,160,0.3);border-radius:20px;padding:2px 9px;font-size:0.68rem;font-weight:600;color:var(--accent);">🌐 DATI LIVE</span>'
+    : '<span style="background:rgba(255,107,53,0.1);border:1px solid rgba(255,107,53,0.2);border-radius:20px;padding:2px 9px;font-size:0.68rem;font-weight:600;color:var(--accent2);">📚 DATI STORICI</span>';
 
   const webSection = e.webText
     ? '<div class="fd-web-title">🌐 Dati Ricercati in Tempo Reale</div><div class="fd-web-box">' + e.webText.replace(/</g,'&lt;').replace(/>/g,'&gt;') + '</div>'
@@ -5030,6 +5043,9 @@ async function avviaGiocataConsigliata() {
     await sleep(3000);
 
     // CHIAMATA 2 — costruisci schedina ottimale (no web search)
+    // Deroga naming: qui "importo_consigliato" è un numero (euro calcolati da mettere), diverso
+    // dall'omonimo campo testuale di buildPrompt()/analizzaCombinata() (es. "Max 5% del budget").
+    // Stesso nome, schema JSON indipendente — non unificare senza toccare entrambi i prompt.
     setGStep(4,'active');
     var picksStr = JSON.stringify(picks.map(function(pk){
       return {sport:pk.sport,team1:pk.team1,team2:pk.team2,competizione:pk.competizione,

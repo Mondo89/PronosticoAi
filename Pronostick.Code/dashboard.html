@@ -274,7 +274,7 @@ header{padding:40px 0 24px;border-bottom:1px solid var(--border);margin-bottom:2
           <ol>
             <li>Clicca il tab "📊 Dashboard" qui sopra (questa stessa pagina).</li>
             <li>Clicca "📂 Apri cartella pronostici" e seleziona la cartella <code>Pronostick.Code/pronostici/</code> dal selettore nativo del sistema operativo, concedendo il permesso di lettura/scrittura quando richiesto.</li>
-            <li>Vedrai le card di ogni pronostico con stato, filtri (Tutti/In Attesa/Vinti/Persi) e dettaglio espandibile con un click.</li>
+            <li>Vedrai le card di ogni pronostico con stato, filtri (Tutti/In Attesa/Vinti/Persi/Pareggio) e dettaglio espandibile con un click.</li>
           </ol>
           <span class="warning">⚠️ Funziona solo su Chrome o Edge: usa la File System Access API per leggere e scrivere la cartella direttamente dal disco, senza upload né server. Altri browser mostrano un avviso "non supportato".</span>
         </div>
@@ -338,12 +338,13 @@ header{padding:40px 0 24px;border-bottom:1px solid var(--border);margin-bottom:2
 const STATUS_LABELS = {
   in_attesa: 'In Attesa', vinto: 'Vinto', perso: 'Perso', pareggio: 'Pareggio'
 };
+// Status non riconosciuto (o mancante) trattato come 'in_attesa' solo in lettura — non tocca mai
+// il dato persistito su disco (vedi openFolder()), altrimenti un salvataggio successivo lo perderebbe.
+function normalizedStatus(data){ return STATUS_LABELS[data.status] ? data.status : 'in_attesa'; }
 
 let allPronostici = []; // {data, fileName, handle}
 let currentFilter = 'tutti';
 let roiChartInstance = null;
-
-function escapeAttr(s){ return String(s); } // placeholder, non usato: si costruisce sempre via DOM/textContent
 
 function supportsFileSystemAccess(){
   return typeof window.showDirectoryPicker === 'function';
@@ -387,6 +388,14 @@ async function openFolder(){
       const file = await handle.getFile();
       const text = await file.text();
       const data = JSON.parse(text);
+      // Non normalizzare data.status qui: writeEntry() serializza questo stesso oggetto su disco,
+      // e un salvataggio successivo (Importo/Quota) cancellerebbe lo status originale dal file.
+      // La normalizzazione per conteggi/badge avviene solo in lettura, vedi normalizedStatus().
+      // Un valore mancante è il caso legittimo di uno schema precedente (silenzioso, come sempre);
+      // solo un valore presente ma non riconosciuto è un dato sospetto da segnalare.
+      if (data.status !== undefined && !STATUS_LABELS[data.status]) {
+        errors.push(name + ' — status "' + data.status + '" non riconosciuto, mostrato come In Attesa');
+      }
       loaded.push({ data, fileName: name, handle });
     } catch (e) {
       errors.push(name + ' — non leggibile o JSON non valido');
@@ -424,13 +433,18 @@ function renderMoneyStats(){
   if (allPronostici.length === 0){
     bar.style.display = 'none';
     chartCard.style.display = 'none';
+    const staleNote = document.getElementById('moneyBarNote');
+    if (staleNote) staleNote.style.display = 'none';
     return;
   }
 
+  // Il pareggio conta come puntata persa ai fini del ROI (1X2 standard: se il pronostico non era
+  // sul pareggio, la puntata è persa). Nessun concetto di void/push modellato, stessa scelta del
+  // Pronostick reale (index.html renderStats()).
   let investito = 0, vinto = 0, esclusiRoi = 0;
   allPronostici.forEach(p => {
     const d = p.data;
-    if (d.status !== 'vinto' && d.status !== 'perso') return;
+    if (d.status !== 'vinto' && d.status !== 'perso' && d.status !== 'pareggio') return;
     const imp = parseFloat(d.importo_giocato) || 0;
     if (!imp) return;
     if (d.status === 'vinto') {
@@ -503,7 +517,7 @@ function renderRoiChart(){
 
   const entries = allPronostici
     .map(p => p.data)
-    .filter(d => (d.status === 'vinto' || d.status === 'perso') && parseFloat(d.importo_giocato) > 0)
+    .filter(d => (d.status === 'vinto' || d.status === 'perso' || d.status === 'pareggio') && parseFloat(d.importo_giocato) > 0)
     .sort((a, b) => (a.matchDate || '').localeCompare(b.matchDate || ''));
 
   if (entries.length < 2){
@@ -513,12 +527,6 @@ function renderRoiChart(){
     content.appendChild(msg);
     return;
   }
-
-  const wrap = document.createElement('div');
-  wrap.className = 'roi-chart-wrap';
-  const canvas = document.createElement('canvas');
-  wrap.appendChild(canvas);
-  content.appendChild(wrap);
 
   let cumulative = 0;
   const labels = ['Inizio'];
@@ -533,6 +541,20 @@ function renderRoiChart(){
     labels.push((d.team1 || '?').slice(0, 3) + '-' + (d.team2 || '?').slice(0, 3));
     data.push(parseFloat(cumulative.toFixed(2)));
   });
+
+  if (data.length < 2){
+    const msg = document.createElement('div');
+    msg.className = 'roi-empty';
+    msg.textContent = 'Dati insufficienti per il grafico (tutte le vincite hanno quota reale mancante).';
+    content.appendChild(msg);
+    return;
+  }
+
+  const wrap = document.createElement('div');
+  wrap.className = 'roi-chart-wrap';
+  const canvas = document.createElement('canvas');
+  wrap.appendChild(canvas);
+  content.appendChild(wrap);
 
   const color = cumulative >= 0 ? '#00e5a0' : '#ff4757';
   roiChartInstance = new Chart(canvas, {
@@ -568,8 +590,7 @@ function renderStats(){
 
   const counts = { totale: allPronostici.length, in_attesa: 0, vinto: 0, perso: 0, pareggio: 0 };
   allPronostici.forEach(p => {
-    const s = p.data.status;
-    if (counts[s] !== undefined) counts[s]++;
+    counts[normalizedStatus(p.data)]++;
   });
 
   const tiles = [
@@ -678,7 +699,7 @@ function buildCard(entry){
   pronBox.appendChild(conf);
 
   const badge = document.createElement('span');
-  const statusKey = d.status || 'in_attesa';
+  const statusKey = normalizedStatus(d); // deroga naming: il Pronostick reale usa 'attesa' per lo stesso stato — dato già persistito nei file .json su produzione, non rinominare senza migrazione
   badge.className = 'status-badge status-' + statusKey;
   badge.textContent = STATUS_LABELS[statusKey] || statusKey;
 
