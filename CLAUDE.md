@@ -340,7 +340,9 @@ l'uso personale, la versione distribuita porta con sé complessità che l'origin
 rilascio serve un passaggio esplicito di security review — vedi "Fase attuale" e `pronostick_sicurezza.md`,
 dove la verifica delle regole Firestore è già in sospeso.
 
-**Passaggio obbligato:** aprire la sessione di setup direttamente nella cartella del progetto nuovo, mai in quella del sorgente — `~/.claude/projects/` è indicizzato per percorso assoluto, e impostare il progetto da una sessione ancorata altrove ne orfana la cronologia fin dalla nascita. In pratica: creare la cartella vuota, poi lanciare Claude Code da lì.
+**Passaggio obbligato:** aprire la sessione di setup direttamente nella cartella del progetto nuovo, mai in quella del sorgente — `~/.claude/projects/` è indicizzato per percorso assoluto, e impostare il progetto da una sessione ancorata altrove ne orfana la cronologia fin dalla nascita. In pratica: creare la cartella vuota, poi lanciare Claude Code da lì. Prima di procedere con lo split, verificare con un diff che ogni file copiato corrisponda esattamente all'originale — non fidarsi che l'operazione di copia sia andata a buon fine.
+
+**Registrare il nuovo progetto nella tabella "Il perimetro"** di `Template Claude\docs\registro_travasi.md`, in una sessione dedicata aperta su Template Claude — mai da questa sessione, stesso principio di "non modificare mai un template direttamente". Senza questo passo il progetto resta invisibile al prossimo censimento/audit comparativo. *Gap reale, non ipotetico: lo split di Pronostick.Code (14/09/2026) è stato eseguito correttamente seguendo la procedura di allora, ma nessun passo la imponeva — la registrazione è avvenuta solo perché Fabio l'ha chiesta esplicitamente dopo, non perché il processo la prevedesse.*
 
 **Il codice si copia come punto di partenza, non si sincronizza:** da quel momento le due basi evolvono indipendentemente, salvo decisione esplicita diversa — stesso principio già applicato il 14/09/2026 per lo split di Pronostick.Code in repository proprio (`github.com/Mondor89/Pronostick.Code`, vedi sezione sopra).
 
